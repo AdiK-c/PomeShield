@@ -63,6 +63,9 @@ class FulfillmentIntegrationTest {
     private OrderRepository orderRepository;
 
     @Autowired
+    private OrderItemRepository orderItemRepository;
+
+    @Autowired
     private StatutoryTaxRateRepository statutoryTaxRateRepository;
 
     private String farmerToken;
@@ -389,5 +392,93 @@ class FulfillmentIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(illicitReq)))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Order Cancellation: Farmer cancels order and restores inventory stock")
+    void testOrderCancellationAndStockRestoration() throws Exception {
+        // Initial inventory stock
+        List<OrderItem> items = orderItemRepository.findByOrderId(orderId);
+        Long inventoryId = items.get(0).getSellerInventory().getId();
+        int initialStock = inventoryRepository.findById(inventoryId).orElseThrow().getStockQuantity();
+
+        // Farmer cancels created order
+        CancelOrderRequest cancelReq = new CancelOrderRequest("Crop stage changed, cancelled by farmer");
+
+        mockMvc.perform(post("/api/v1/orders/" + orderId + "/cancel")
+                        .header("Authorization", "Bearer " + farmerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(cancelReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fulfillmentStatus").value("CANCELLED"))
+                .andExpect(jsonPath("$.cancellationReason").value("Crop stage changed, cancelled by farmer"));
+
+        // Verify inventory stock was restored
+        int restoredStock = inventoryRepository.findById(inventoryId).orElseThrow().getStockQuantity();
+        assertThat(restoredStock).isEqualTo(initialStock + items.get(0).getQuantity());
+
+        // Verifying order cannot be cancelled again
+        mockMvc.perform(post("/api/v1/orders/" + orderId + "/cancel")
+                        .header("Authorization", "Bearer " + farmerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(cancelReq)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Order Tracking: Seller dispatches order with tracking number")
+    void testOrderDispatchWithTrackingNumber() throws Exception {
+        UpdateFulfillmentRequest dispatchReq = new UpdateFulfillmentRequest(
+                OrderFulfillmentStatus.DISPATCHED, "DTDC-EXP-445566", "Package handed over to DTDC courier");
+
+        mockMvc.perform(patch("/api/v1/orders/" + orderId + "/fulfillment")
+                        .header("Authorization", "Bearer " + sellerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dispatchReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fulfillmentStatus").value("DISPATCHED"))
+                .andExpect(jsonPath("$.trackingNumber").value("DTDC-EXP-445566"));
+
+        Order order = orderRepository.findById(orderId).orElseThrow();
+        assertThat(order.getTrackingNumber()).isEqualTo("DTDC-EXP-445566");
+    }
+
+    @Test
+    @DisplayName("Seller Dashboard: Real-time metrics and order history")
+    void testSellerDashboardMetrics() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/dashboard")
+                        .header("Authorization", "Bearer " + sellerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalProducts").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.activeProducts").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.totalOrders").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.pendingOrders").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.recentOrders").isArray());
+    }
+
+    @Test
+    @DisplayName("Admin Product Moderation: Toggle active status and query catalog")
+    void testAdminProductModeration() throws Exception {
+        List<OrderItem> items = orderItemRepository.findByOrderId(orderId);
+        Long productId = items.get(0).getProduct().getId();
+
+        // Deactivate product
+        mockMvc.perform(patch("/api/v1/admin/products/" + productId + "/status?active=false")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(false));
+
+        // Query admin catalog
+        mockMvc.perform(get("/api/v1/admin/products?active=false")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content[0].active").value(false));
+
+        // Reactivate product
+        mockMvc.perform(patch("/api/v1/admin/products/" + productId + "/status?active=true")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(true));
     }
 }

@@ -59,7 +59,41 @@ export const OrderHistoryPage: React.FC = () => {
   const [disputeClaimedAmount, setDisputeClaimedAmount] = useState<string>('');
   const [submittingDispute, setSubmittingDispute] = useState<boolean>(false);
 
+  // Cancel order state
+  const [showCancelModal, setShowCancelModal] = useState<boolean>(false);
+  const [cancelReason, setCancelReason] = useState<string>('');
+  const [cancellingOrder, setCancellingOrder] = useState<boolean>(false);
+
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  const handleCancelOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedOrder) return;
+    setCancellingOrder(true);
+    try {
+      const orderId = selectedOrder.id || selectedOrder.orderId;
+      const updated = await marketplaceService.cancelOrder(orderId, cancelReason.trim() || undefined);
+      setActionSuccess(t('orderCancelledSuccess'));
+      setShowCancelModal(false);
+      setCancelReason('');
+      setSelectedOrder(updated);
+      fetchOrders();
+    } catch (err: any) {
+      alert(err.response?.data?.message || err.message || 'Failed to cancel order.');
+    } finally {
+      setCancellingOrder(false);
+    }
+  };
+
+  const canCancel = (order: OrderResponse | null) => {
+    if (!order) return false;
+    const isFarmer = viewMode === 'farmer';
+    if (order.fulfillmentStatus === 'DELIVERED' || order.fulfillmentStatus === 'CANCELLED') return false;
+    if (isFarmer) {
+      return order.fulfillmentStatus === 'CREATED' || order.fulfillmentStatus === 'CONFIRMED';
+    }
+    return true;
+  };
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -443,6 +477,16 @@ export const OrderHistoryPage: React.FC = () => {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {canCancel(selectedOrder) && (
+                      <button
+                        type="button"
+                        onClick={() => setShowCancelModal(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold hover:bg-rose-100 transition"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        {t('cancelOrder')}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleDownloadInvoice(selectedOrder)}
@@ -453,6 +497,17 @@ export const OrderHistoryPage: React.FC = () => {
                     </button>
                   </div>
                 </div>
+
+                {/* Cancellation Reason Alert if Cancelled */}
+                {selectedOrder.cancellationReason && (
+                  <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg text-xs flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                    <div>
+                      <span className="font-bold">{t('cancellationReason')}: </span>
+                      {selectedOrder.cancellationReason}
+                    </div>
+                  </div>
+                )}
 
                 {/* Seller & Buyer Info Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -910,6 +965,64 @@ export const OrderHistoryPage: React.FC = () => {
                   className="px-4 py-1.5 bg-red-600 text-white rounded font-semibold hover:bg-red-700 disabled:opacity-50"
                 >
                   {submittingDispute ? 'Submitting...' : 'Submit Dispute'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Cancel Order Modal */}
+      {showCancelModal && selectedOrder && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
+            <div className="flex items-center justify-between pb-3 border-b mb-4">
+              <h3 className="font-bold text-gray-900 text-sm flex items-center gap-2">
+                <X className="w-4 h-4 text-rose-600" />
+                {t('cancelOrder')} ({selectedOrder.orderNumber})
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowCancelModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCancelOrder} className="space-y-4 text-xs">
+              <p className="text-gray-600 text-xs">
+                {t('cancelOrderConfirm')}
+              </p>
+
+              <div>
+                <label className="block font-medium text-gray-700 mb-1">
+                  {t('cancellationReason')}
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="State the reason for cancellation (e.g. crop needs changed, duplicate order)..."
+                  className="w-full px-3 py-2 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-rose-500"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t">
+                <button
+                  type="button"
+                  onClick={() => setShowCancelModal(false)}
+                  className="px-3 py-1.5 text-gray-600 hover:text-gray-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={cancellingOrder}
+                  className="px-4 py-1.5 bg-rose-600 text-white rounded font-semibold hover:bg-rose-700 disabled:opacity-50 transition"
+                >
+                  {cancellingOrder ? 'Cancelling...' : 'Confirm Cancellation'}
                 </button>
               </div>
             </form>

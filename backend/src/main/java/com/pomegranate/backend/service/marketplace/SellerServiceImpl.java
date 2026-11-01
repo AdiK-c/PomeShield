@@ -9,13 +9,16 @@ import com.pomegranate.backend.exception.BadRequestException;
 import com.pomegranate.backend.exception.ResourceNotFoundException;
 import com.pomegranate.backend.repository.AuditLogRepository;
 import com.pomegranate.backend.repository.UserRepository;
+import com.pomegranate.backend.repository.marketplace.OrderRepository;
 import com.pomegranate.backend.repository.marketplace.ProductCategoryRepository;
 import com.pomegranate.backend.repository.marketplace.SellerApplicationRepository;
 import com.pomegranate.backend.repository.marketplace.SellerCategoryAuthorizationRepository;
+import com.pomegranate.backend.repository.marketplace.SellerInventoryRepository;
 import com.pomegranate.backend.repository.marketplace.SellerLicenseRepository;
 import com.pomegranate.backend.repository.marketplace.SellerRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -42,7 +45,10 @@ public class SellerServiceImpl implements SellerService {
     private final SellerCategoryAuthorizationRepository authorizationRepository;
     private final AuditLogRepository auditLogRepository;
     private final NotificationService notificationService;
+    private final SellerInventoryRepository inventoryRepository;
+    private final OrderRepository orderRepository;
 
+    @Autowired
     public SellerServiceImpl(SellerApplicationRepository applicationRepository,
                              SellerRepository sellerRepository,
                              SellerLicenseRepository licenseRepository,
@@ -51,7 +57,9 @@ public class SellerServiceImpl implements SellerService {
                              ProductCategoryRepository categoryRepository,
                              SellerCategoryAuthorizationRepository authorizationRepository,
                              AuditLogRepository auditLogRepository,
-                             NotificationService notificationService) {
+                             NotificationService notificationService,
+                             SellerInventoryRepository inventoryRepository,
+                             OrderRepository orderRepository) {
         this.applicationRepository = applicationRepository;
         this.sellerRepository = sellerRepository;
         this.licenseRepository = licenseRepository;
@@ -61,6 +69,8 @@ public class SellerServiceImpl implements SellerService {
         this.authorizationRepository = authorizationRepository;
         this.auditLogRepository = auditLogRepository;
         this.notificationService = notificationService;
+        this.inventoryRepository = inventoryRepository;
+        this.orderRepository = orderRepository;
     }
 
     @Override
@@ -326,6 +336,80 @@ public class SellerServiceImpl implements SellerService {
         }
 
         return SellerProfileResponse.fromEntity(seller);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SellerDashboardDTO getSellerDashboard(String username) {
+        User user = getUserByUsername(username);
+        Seller seller = sellerRepository.findByUserId(user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("No seller profile found for user: " + username));
+
+        List<SellerInventory> inventories = inventoryRepository.findBySellerId(seller.getId());
+        long totalProducts = inventories.size();
+        long activeProducts = inventories.stream().filter(SellerInventory::isAvailable).count();
+        long outOfStockProducts = inventories.stream()
+                .filter(i -> i.isAvailable() && (i.getStockQuantity() - i.getReservedQuantity() <= 0))
+                .count();
+
+        List<Order> orders = orderRepository.findBySellerIdOrderByCreatedAtDesc(seller.getId());
+        long totalOrders = orders.size();
+        long pendingOrders = orders.stream()
+                .filter(o -> o.getFulfillmentStatus() == OrderFulfillmentStatus.CREATED || o.getFulfillmentStatus() == OrderFulfillmentStatus.CONFIRMED)
+                .count();
+        long dispatchedOrders = orders.stream()
+                .filter(o -> o.getFulfillmentStatus() == OrderFulfillmentStatus.DISPATCHED)
+                .count();
+        long completedOrders = orders.stream()
+                .filter(o -> o.getFulfillmentStatus() == OrderFulfillmentStatus.DELIVERED)
+                .count();
+        long cancelledOrders = orders.stream()
+                .filter(o -> o.getFulfillmentStatus() == OrderFulfillmentStatus.CANCELLED)
+                .count();
+
+        long totalRevenueInPaise = orders.stream()
+                .filter(o -> o.getFulfillmentStatus() != OrderFulfillmentStatus.CANCELLED)
+                .mapToLong(Order::getPaidAmountInPaise)
+                .sum();
+
+        List<CheckoutResponse> recentOrders = orders.stream()
+                .limit(10)
+                .map(this::mapOrderToSummary)
+                .toList();
+
+        SellerDashboardDTO dto = new SellerDashboardDTO();
+        dto.setSellerId(seller.getId());
+        dto.setBusinessName(seller.getBusinessName());
+        dto.setTotalProducts(totalProducts);
+        dto.setActiveProducts(activeProducts);
+        dto.setOutOfStockProducts(outOfStockProducts);
+        dto.setTotalOrders(totalOrders);
+        dto.setPendingOrders(pendingOrders);
+        dto.setDispatchedOrders(dispatchedOrders);
+        dto.setCompletedOrders(completedOrders);
+        dto.setCancelledOrders(cancelledOrders);
+        dto.setTotalRevenueInPaise(totalRevenueInPaise);
+        dto.setRecentOrders(recentOrders);
+        return dto;
+    }
+
+    private CheckoutResponse mapOrderToSummary(Order order) {
+        CheckoutResponse r = new CheckoutResponse();
+        r.setOrderId(order.getId());
+        r.setOrderNumber(order.getOrderNumber());
+        r.setQuotationId(order.getQuotationId());
+        r.setAcceptedRevisionNumber(order.getAcceptedRevisionNumber());
+        r.setTotalAmountInPaise(order.getTotalAmountInPaise());
+        r.setPaidAmountInPaise(order.getPaidAmountInPaise());
+        r.setCurrency(order.getCurrency());
+        r.setPaymentStatus(order.getPaymentStatus());
+        r.setFulfillmentStatus(order.getFulfillmentStatus());
+        r.setShippingAddress(order.getShippingAddress());
+        r.setContactPhone(order.getContactPhone());
+        r.setTrackingNumber(order.getTrackingNumber());
+        r.setCancellationReason(order.getCancellationReason());
+        r.setCreatedAt(order.getCreatedAt());
+        return r;
     }
 
     @Override

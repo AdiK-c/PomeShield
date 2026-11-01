@@ -41,6 +41,10 @@ public class ProductCreateRequest {
     @Size(max = 50, message = "Standard pack size cannot exceed 50 characters")
     private String standardPackSize;
 
+    private String description;
+    private String imageUrl;
+    private boolean isFeatured = false;
+
     @Valid
     private List<ProductLabelInstructionDto> labelInstructions = new ArrayList<>();
 
@@ -124,5 +128,29 @@ public class ProductCreateRequest {
 
     public void setLabelInstructions(List<ProductLabelInstructionDto> labelInstructions) {
         this.labelInstructions = labelInstructions;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public boolean isFeatured() {
+        return isFeatured;
+    }
+
+    public void setFeatured(boolean isFeatured) {
+        this.isFeatured = isFeatured;
     }
 }

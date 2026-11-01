@@ -26,9 +26,25 @@ export interface Product {
   standardPackSize: string;
   targetCrop: string;
   toxicityBand?: string;
+  toxicityClassification?: string;
   waitingPeriodDays?: number;
+  requiresPrescription?: boolean;
+  regulatoryRegistrationNumber?: string;
+  description?: string;
+  imageUrl?: string;
+  featured?: boolean;
   active: boolean;
   categoryName?: string;
+  labelInstructions?: Array<{
+    id?: number;
+    targetDiseaseOrPest: string;
+    dosagePerAcre: string;
+    dilutionRatio?: string;
+    methodOfApplication?: string;
+    waitingPeriodDays?: number;
+    precautions?: string;
+    antidoteStatement?: string;
+  }>;
 }
 
 export interface SellerInventoryItem {
@@ -192,6 +208,7 @@ export interface OrderResponse {
   sellerDistrict?: string;
   deliveryType?: string;
   trackingNumber?: string;
+  cancellationReason?: string;
   totalAmountInPaise: number;
   paidAmountInPaise: number;
   cgstAmountInPaise?: number;
@@ -348,4 +365,19 @@ export interface SellerProfileData {
   active: boolean;
   supportsDelivery: boolean;
   deliveryRadiusKm: number;
+}
+
+export interface SellerDashboardData {
+  sellerId: number;
+  businessName: string;
+  totalProducts: number;
+  activeProducts: number;
+  outOfStockProducts: number;
+  totalOrders: number;
+  pendingOrders: number;
+  dispatchedOrders: number;
+  completedOrders: number;
+  cancelledOrders: number;
+  totalRevenueInPaise: number;
+  recentOrders: OrderResponse[];
 }

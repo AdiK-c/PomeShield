@@ -19,4 +19,6 @@ public interface CheckoutService {
     List<CheckoutResponse> getAllOrders(String adminUsername);
 
     CheckoutResponse updateFulfillmentStatus(Long orderId, String username, UpdateFulfillmentRequest request);
+
+    CheckoutResponse cancelOrder(Long orderId, String username, String reason);
 }

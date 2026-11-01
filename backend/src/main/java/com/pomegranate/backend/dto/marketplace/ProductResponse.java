@@ -24,6 +24,9 @@ public class ProductResponse {
     private ToxicityBand toxicityClassification;
     private boolean requiresPrescription;
     private String standardPackSize;
+    private String description;
+    private String imageUrl;
+    private boolean featured;
     private boolean active;
     private Instant createdAt;
     private Instant updatedAt;
@@ -51,6 +54,9 @@ public class ProductResponse {
         r.setToxicityClassification(p.getToxicityClassification());
         r.setRequiresPrescription(p.isRequiresPrescription());
         r.setStandardPackSize(p.getStandardPackSize());
+        r.setDescription(p.getDescription());
+        r.setImageUrl(p.getImageUrl());
+        r.setFeatured(p.isFeatured());
         r.setActive(p.isActive());
         r.setCreatedAt(p.getCreatedAt());
         r.setUpdatedAt(p.getUpdatedAt());
@@ -172,6 +178,30 @@ public class ProductResponse {
 
     public void setStandardPackSize(String standardPackSize) {
         this.standardPackSize = standardPackSize;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public boolean isFeatured() {
+        return featured;
+    }
+
+    public void setFeatured(boolean featured) {
+        this.featured = featured;
     }
 
     public boolean isActive() {

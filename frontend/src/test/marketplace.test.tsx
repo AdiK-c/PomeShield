@@ -57,6 +57,10 @@ vi.mock('../services/marketplaceService', () => ({
     reviewSellerApplication: vi.fn(),
     getAdminSellers: vi.fn(),
     updateSellerStatus: vi.fn(),
+    getAdminProducts: vi.fn(),
+    toggleProductStatus: vi.fn(),
+    cancelOrder: vi.fn(),
+    getSellerDashboard: vi.fn(),
   },
 }));
 
@@ -73,6 +77,24 @@ const renderWithProviders = (ui: React.ReactElement) => {
 describe('Marketplace Frontend Workflows', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(marketplaceService.getAdminProducts).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getSellerInventory).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getSellerMatchedRequests).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getSellerQuotations).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getSellerDashboard).mockResolvedValue({
+      sellerId: 1,
+      businessName: 'Agro Store',
+      totalProducts: 5,
+      activeProducts: 5,
+      outOfStockProducts: 0,
+      totalOrders: 10,
+      pendingOrders: 2,
+      dispatchedOrders: 1,
+      completedOrders: 7,
+      cancelledOrders: 0,
+      totalRevenueInPaise: 500000,
+      recentOrders: [],
+    });
   });
 
   it('renders MarketplaceCatalogPage with category and product listings', async () => {
@@ -320,6 +342,191 @@ describe('Marketplace Frontend Workflows', () => {
     await waitFor(() => {
       expect(screen.getByText('Review Dealer Onboarding Application')).toBeInTheDocument();
       expect(screen.getByText('Approve Application')).toBeInTheDocument();
+    });
+  });
+
+  it('supports shopping cart operations and displays toxicology details in MarketplaceCatalogPage', async () => {
+    vi.mocked(marketplaceService.getCategories).mockResolvedValue([
+      { id: 1, code: 'FUNGICIDE', name: 'Fungicides & Bactericides' },
+    ]);
+    vi.mocked(marketplaceService.getProducts).mockResolvedValue([
+      {
+        id: 101,
+        brandName: 'Bordeaux Shield Pro',
+        genericChemicalName: 'Copper Sulphate 1% + Lime',
+        manufacturer: 'AgroChemicals Ltd',
+        standardPackSize: '1 kg',
+        targetCrop: 'Pomegranate',
+        toxicityBand: 'BLUE',
+        category: { id: 1, code: 'FUNGICIDE', name: 'Fungicides' },
+        active: true,
+        description: 'Broad-spectrum copper fungicide for bacterial blight control.',
+      },
+    ]);
+
+    renderWithProviders(<MarketplaceCatalogPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Bordeaux Shield Pro')).toBeInTheDocument();
+      expect(screen.getByText(/BLUE BAND/i)).toBeInTheDocument();
+    });
+
+    // Add to cart
+    fireEvent.click(screen.getByText(/Add to Cart/i));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Cart Summary/i)).toBeInTheDocument();
+    });
+
+    // Click Details to open modal
+    fireEvent.click(screen.getByText(/Details/i));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Safety Instructions & Toxicology/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/Broad-spectrum copper fungicide/i).length).toBeGreaterThanOrEqual(1);
+    });
+  });
+
+  it('supports order cancellation workflow in OrderHistoryPage', async () => {
+    vi.mocked(marketplaceService.getFarmerOrders).mockResolvedValue([
+      {
+        id: 201,
+        orderId: 201,
+        orderNumber: 'ORD-20261101-1001',
+        quotationId: 50,
+        acceptedRevisionNumber: 1,
+        totalAmountInPaise: 150000,
+        paidAmountInPaise: 0,
+        currency: 'INR',
+        paymentStatus: 'PENDING',
+        fulfillmentStatus: 'CREATED',
+        createdAt: '2026-11-01T12:00:00Z',
+        items: [],
+      },
+    ]);
+    vi.mocked(marketplaceService.cancelOrder).mockResolvedValue({
+      id: 201,
+      orderId: 201,
+      orderNumber: 'ORD-20261101-1001',
+      quotationId: 50,
+      acceptedRevisionNumber: 1,
+      totalAmountInPaise: 150000,
+      paidAmountInPaise: 0,
+      currency: 'INR',
+      paymentStatus: 'PENDING',
+      fulfillmentStatus: 'CANCELLED',
+      cancellationReason: 'Need to adjust order volume',
+      createdAt: '2026-11-01T12:00:00Z',
+      items: [],
+    });
+
+    renderWithProviders(<OrderHistoryPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('ORD-20261101-1001')).toBeInTheDocument();
+    });
+
+    // Select the order to show the details panel
+    fireEvent.click(screen.getByText('ORD-20261101-1001'));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Cancel Order/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText(/Cancel Order/i));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Are you sure you want to cancel this order\?/i)).toBeInTheDocument();
+      expect(screen.getByText(/Confirm Cancellation/i)).toBeInTheDocument();
+    });
+  });
+
+  it('renders seller dashboard metrics in SellerPortalPage', async () => {
+    vi.mocked(marketplaceService.getSellerProfile).mockResolvedValue({
+      id: 1,
+      businessName: 'Krishi Vikas Kendra',
+      storeName: 'Krishi Vikas Kendra',
+      tradeLicenseNumber: 'TL-MH-5566',
+      storeAddress: 'Market Yard, Pune',
+      district: 'Pune',
+      taluka: 'Haveli',
+      pincode: '411037',
+      latitude: 18.5204,
+      longitude: 73.8567,
+      active: true,
+      supportsDelivery: true,
+      deliveryRadiusKm: 25,
+    });
+    vi.mocked(marketplaceService.getSellerDashboard).mockResolvedValue({
+      sellerId: 1,
+      businessName: 'Krishi Vikas Kendra',
+      totalProducts: 12,
+      activeProducts: 10,
+      outOfStockProducts: 2,
+      totalOrders: 25,
+      pendingOrders: 3,
+      dispatchedOrders: 2,
+      completedOrders: 20,
+      cancelledOrders: 0,
+      totalRevenueInPaise: 12500000,
+      recentOrders: [],
+    });
+
+    renderWithProviders(<SellerPortalPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Seller Dashboard/i)).toBeInTheDocument();
+      expect(screen.getByText('12')).toBeInTheDocument();
+      expect(screen.getByText('25')).toBeInTheDocument();
+    });
+  });
+
+  it('allows admin to toggle product catalog status in AdminMarketplacePage', async () => {
+    vi.mocked(marketplaceService.getAdminSellerApplications).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getAdminSellers).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getAdminOrders).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getAdminProducts).mockResolvedValue([
+      {
+        id: 301,
+        brandName: 'PomeClean Bio',
+        genericChemicalName: 'Bacillus subtilis',
+        manufacturer: 'BioCrop Tech',
+        standardPackSize: '500 ml',
+        targetCrop: 'Pomegranate',
+        toxicityBand: 'GREEN',
+        active: true,
+        category: { id: 1, code: 'BIO_STIMULANT', name: 'Bio Stimulants' },
+      },
+    ]);
+    vi.mocked(marketplaceService.toggleProductStatus).mockResolvedValue({
+      id: 301,
+      brandName: 'PomeClean Bio',
+      genericChemicalName: 'Bacillus subtilis',
+      manufacturer: 'BioCrop Tech',
+      standardPackSize: '500 ml',
+      targetCrop: 'Pomegranate',
+      toxicityBand: 'GREEN',
+      active: false,
+      category: { id: 1, code: 'BIO_STIMULANT', name: 'Bio Stimulants' },
+    });
+
+    renderWithProviders(<AdminMarketplacePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Product Moderation/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText(/Product Moderation/i));
+
+    await waitFor(() => {
+      expect(screen.getByText('PomeClean Bio')).toBeInTheDocument();
+      expect(screen.getByText(/Deactivate Product/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText(/Deactivate Product/i));
+
+    await waitFor(() => {
+      expect(marketplaceService.toggleProductStatus).toHaveBeenCalledWith(301, false);
     });
   });
 });

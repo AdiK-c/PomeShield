@@ -1,5 +1,6 @@
 package com.pomegranate.backend.controller.marketplace;
 
+import com.pomegranate.backend.dto.marketplace.SellerDashboardDTO;
 import com.pomegranate.backend.dto.marketplace.SellerProfileResponse;
 import com.pomegranate.backend.service.marketplace.SellerService;
 import org.springframework.http.ResponseEntity;
@@ -24,5 +25,11 @@ public class SellerProfileController {
     public ResponseEntity<SellerProfileResponse> getProfile(Authentication authentication) {
         SellerProfileResponse profile = sellerService.getSellerProfile(authentication.getName());
         return ResponseEntity.ok(profile);
+    }
+
+    @GetMapping("/dashboard")
+    public ResponseEntity<SellerDashboardDTO> getDashboard(Authentication authentication) {
+        SellerDashboardDTO dashboard = sellerService.getSellerDashboard(authentication.getName());
+        return ResponseEntity.ok(dashboard);
     }
 }

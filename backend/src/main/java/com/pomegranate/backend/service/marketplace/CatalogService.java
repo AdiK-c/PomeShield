@@ -16,4 +16,6 @@ public interface CatalogService {
     ProductResponse createProduct(ProductCreateRequest request, String username);
     ProductResponse updateProduct(Long productId, ProductUpdateRequest request, String username);
     void deleteProduct(Long productId, String username);
+    Page<ProductResponse> getProductsForAdmin(Boolean active, String category, String search, Pageable pageable);
+    ProductResponse toggleProductStatus(Long productId, boolean active, String adminUsername);
 }

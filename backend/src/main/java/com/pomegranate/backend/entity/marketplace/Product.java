@@ -46,6 +46,15 @@ public class Product {
     @Column(name = "standard_pack_size", nullable = false, length = 50)
     private String standardPackSize;
 
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
+    @Column(name = "is_featured", nullable = false)
+    private boolean featured = false;
+
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 
@@ -146,6 +155,30 @@ public class Product {
 
     public void setStandardPackSize(String standardPackSize) {
         this.standardPackSize = standardPackSize;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public boolean isFeatured() {
+        return featured;
+    }
+
+    public void setFeatured(boolean featured) {
+        this.featured = featured;
     }
 
     public boolean isActive() {

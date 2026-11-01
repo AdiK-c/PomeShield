@@ -33,6 +33,9 @@ public class ProductUpdateRequest {
     private String standardPackSize;
 
     private Boolean active;
+    private String description;
+    private String imageUrl;
+    private Boolean featured;
 
     @Valid
     private List<ProductLabelInstructionDto> labelInstructions;
@@ -125,5 +128,29 @@ public class ProductUpdateRequest {
 
     public void setLabelInstructions(List<ProductLabelInstructionDto> labelInstructions) {
         this.labelInstructions = labelInstructions;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public Boolean getFeatured() {
+        return featured;
+    }
+
+    public void setFeatured(Boolean featured) {
+        this.featured = featured;
     }
 }

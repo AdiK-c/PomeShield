@@ -69,6 +69,16 @@ public class OrderController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<CheckoutResponse> cancelOrder(
+            @PathVariable("id") Long id,
+            @RequestBody(required = false) CancelOrderRequest request,
+            Authentication authentication) {
+        String reason = (request != null) ? request.getReason() : null;
+        CheckoutResponse response = checkoutService.cancelOrder(id, authentication.getName(), reason);
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<CheckoutResponse> getOrder(
             @PathVariable("id") Long id,

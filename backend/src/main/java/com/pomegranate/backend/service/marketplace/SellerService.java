@@ -22,5 +22,7 @@ public interface SellerService {
 
     SellerProfileResponse getSellerProfile(String username);
 
+    SellerDashboardDTO getSellerDashboard(String username);
+
     SellerProfileResponse updateSellerStatus(Long sellerId, boolean active, String adminUsername);
 }

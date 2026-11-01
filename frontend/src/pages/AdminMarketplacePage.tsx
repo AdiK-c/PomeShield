@@ -6,6 +6,7 @@ import {
   SellerApplicationData,
   SellerProfileData,
   OrderResponse,
+  Product,
 } from '../types/marketplace';
 import {
   ShieldCheck,
@@ -24,13 +25,14 @@ import {
   Clock,
   Eye,
   Check,
+  ShoppingBag,
 } from 'lucide-react';
 
 export const AdminMarketplacePage: React.FC = () => {
   const { user } = useAuth();
   const { t, language } = useLanguage();
 
-  const [activeTab, setActiveTab] = useState<'applications' | 'sellers' | 'orders' | 'disputes'>('applications');
+  const [activeTab, setActiveTab] = useState<'applications' | 'sellers' | 'products' | 'orders' | 'disputes'>('applications');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -39,6 +41,10 @@ export const AdminMarketplacePage: React.FC = () => {
   const [applications, setApplications] = useState<SellerApplicationData[]>([]);
   const [sellers, setSellers] = useState<SellerProfileData[]>([]);
   const [orders, setOrders] = useState<OrderResponse[]>([]);
+  const [adminProducts, setAdminProducts] = useState<Product[]>([]);
+  const [togglingProductId, setTogglingProductId] = useState<number | null>(null);
+  const [productSearch, setProductSearch] = useState<string>('');
+  const [productStatusFilter, setProductStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
 
   // Review Modal
   const [selectedApp, setSelectedApp] = useState<SellerApplicationData | null>(null);
@@ -61,19 +67,34 @@ export const AdminMarketplacePage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [appsRes, sellersRes, ordersRes] = await Promise.allSettled([
+      const [appsRes, sellersRes, ordersRes, prodsRes] = await Promise.allSettled([
         marketplaceService.getAdminSellerApplications(),
         marketplaceService.getAdminSellers(),
         marketplaceService.getAdminOrders(),
+        marketplaceService.getAdminProducts(),
       ]);
 
       if (appsRes.status === 'fulfilled') setApplications(appsRes.value);
       if (sellersRes.status === 'fulfilled') setSellers(sellersRes.value);
       if (ordersRes.status === 'fulfilled') setOrders(ordersRes.value);
+      if (prodsRes.status === 'fulfilled') setAdminProducts(prodsRes.value);
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Failed to load administrative data.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleToggleProductStatus = async (productId: number, currentActive: boolean) => {
+    setTogglingProductId(productId);
+    try {
+      const updated = await marketplaceService.toggleProductStatus(productId, !currentActive);
+      setAdminProducts((prev) => prev.map((p) => (p.id === productId ? updated : p)));
+      setSuccessMessage(`Product '${updated.brandName}' status updated to ${updated.active ? 'ACTIVE' : 'INACTIVE'}.`);
+    } catch (err: any) {
+      alert(err.response?.data?.message || err.message || 'Failed to update product status.');
+    } finally {
+      setTogglingProductId(null);
     }
   };
 
@@ -238,6 +259,19 @@ export const AdminMarketplacePage: React.FC = () => {
 
         <button
           type="button"
+          onClick={() => setActiveTab('products')}
+          className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition ${
+            activeTab === 'products'
+              ? 'border-emerald-600 text-emerald-600'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          <ShoppingBag className="w-4 h-4" />
+          {t('productModeration')} ({adminProducts.length})
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab('orders')}
           className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition ${
             activeTab === 'orders'
@@ -397,6 +431,133 @@ export const AdminMarketplacePage: React.FC = () => {
                       </td>
                     </tr>
                   ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab: Product Catalog Moderation */}
+      {activeTab === 'products' && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-base font-bold text-gray-900">{t('productModeration')}</h3>
+              <span className="text-xs text-gray-500">
+                Regulate and moderate inputs available for pomegranate farmers across Maharashtra
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 w-3.5 h-3.5" />
+                <input
+                  type="text"
+                  placeholder="Filter products..."
+                  value={productSearch}
+                  onChange={(e) => setProductSearch(e.target.value)}
+                  className="pl-8 pr-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-emerald-500"
+                />
+              </div>
+
+              <select
+                value={productStatusFilter}
+                onChange={(e) => setProductStatusFilter(e.target.value as any)}
+                className="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs bg-white text-gray-700"
+              >
+                <option value="ALL">All Status</option>
+                <option value="ACTIVE">Active Only</option>
+                <option value="INACTIVE">Inactive Only</option>
+              </select>
+            </div>
+          </div>
+
+          {adminProducts.length === 0 ? (
+            <div className="p-12 bg-white rounded-xl border border-gray-200 text-center text-gray-500">
+              <ShoppingBag className="w-12 h-12 text-gray-300 mx-auto mb-2" />
+              <p>No products registered in the catalog yet.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto border border-gray-200 rounded-xl bg-white shadow-sm">
+              <table className="min-w-full divide-y divide-gray-200 text-xs">
+                <thead className="bg-gray-50 text-gray-600 font-semibold">
+                  <tr>
+                    <th className="px-4 py-3 text-left">Brand Name</th>
+                    <th className="px-4 py-3 text-left">Generic Composition</th>
+                    <th className="px-4 py-3 text-left">Category</th>
+                    <th className="px-4 py-3 text-left">Pack Size</th>
+                    <th className="px-4 py-3 text-left">Toxicity</th>
+                    <th className="px-4 py-3 text-left">Status</th>
+                    <th className="px-4 py-3 text-right">Moderation Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {adminProducts
+                    .filter((p) => {
+                      if (productStatusFilter === 'ACTIVE') return p.active;
+                      if (productStatusFilter === 'INACTIVE') return !p.active;
+                      return true;
+                    })
+                    .filter((p) => {
+                      if (!productSearch.trim()) return true;
+                      const q = productSearch.toLowerCase();
+                      return (
+                        p.brandName.toLowerCase().includes(q) ||
+                        p.genericChemicalName.toLowerCase().includes(q) ||
+                        p.manufacturer.toLowerCase().includes(q)
+                      );
+                    })
+                    .map((prod) => (
+                      <tr key={prod.id} className="hover:bg-gray-50">
+                        <td className="px-4 py-3 font-semibold text-gray-900">{prod.brandName}</td>
+                        <td className="px-4 py-3 text-gray-600">{prod.genericChemicalName}</td>
+                        <td className="px-4 py-3">
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold">
+                            {prod.category?.name || 'Input'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-gray-600">{prod.standardPackSize}</td>
+                        <td className="px-4 py-3">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            prod.toxicityBand === 'GREEN' ? 'bg-emerald-100 text-emerald-800'
+                            : prod.toxicityBand === 'BLUE' ? 'bg-blue-100 text-blue-800'
+                            : prod.toxicityBand === 'YELLOW' ? 'bg-amber-100 text-amber-800'
+                            : prod.toxicityBand === 'RED' ? 'bg-rose-100 text-rose-800'
+                            : 'bg-gray-100 text-gray-700'
+                          }`}>
+                            {prod.toxicityBand || 'GREEN'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              prod.active ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
+                            }`}
+                          >
+                            {prod.active ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            disabled={togglingProductId === prod.id}
+                            onClick={() => handleToggleProductStatus(prod.id, prod.active)}
+                            className={`px-3 py-1 rounded text-xs font-semibold transition disabled:opacity-50 ${
+                              prod.active
+                                ? 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-200'
+                                : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+                            }`}
+                          >
+                            {togglingProductId === prod.id
+                              ? 'Updating...'
+                              : prod.active
+                              ? t('deactivateProduct')
+                              : t('activateProduct')}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
                 </tbody>
               </table>
             </div>

@@ -16,6 +16,7 @@ import {
   DisputeData,
   SellerApplicationData,
   SellerProfileData,
+  SellerDashboardData,
   OrderFulfillmentStatus,
 } from '../types/marketplace';
 
@@ -173,6 +174,13 @@ export const marketplaceService = {
     return res.data;
   },
 
+  async cancelOrder(orderId: number, reason?: string): Promise<OrderResponse> {
+    const res = await apiClient.post<OrderResponse>(`/orders/${orderId}/cancel`, {
+      reason,
+    });
+    return res.data;
+  },
+
   async recordOfflineSettlement(payload: {
     orderId: number;
     amountInPaise: number;
@@ -271,6 +279,11 @@ export const marketplaceService = {
     return res.data;
   },
 
+  async getSellerDashboard(): Promise<SellerDashboardData> {
+    const res = await apiClient.get<SellerDashboardData>('/seller/dashboard');
+    return res.data;
+  },
+
   async getSellerInventory(): Promise<SellerInventoryItem[]> {
     const res = await apiClient.get<SellerInventoryItem[]>('/seller/inventory');
     return res.data;
@@ -335,5 +348,21 @@ export const marketplaceService = {
       active,
       reason,
     });
+  },
+
+  async getAdminProducts(active?: boolean, category?: string, search?: string): Promise<Product[]> {
+    const params: Record<string, any> = {};
+    if (active !== undefined) params.active = active;
+    if (category) params.category = category;
+    if (search) params.search = search;
+    const res = await apiClient.get<any>('/admin/products', { params });
+    return res.data?.content ? res.data.content : res.data;
+  },
+
+  async toggleProductStatus(productId: number, active: boolean): Promise<Product> {
+    const res = await apiClient.patch<Product>(`/admin/products/${productId}/status`, null, {
+      params: { active },
+    });
+    return res.data;
   },
 };

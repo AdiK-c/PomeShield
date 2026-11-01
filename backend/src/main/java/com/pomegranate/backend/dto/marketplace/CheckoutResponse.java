@@ -18,6 +18,8 @@ public class CheckoutResponse {
     private OrderFulfillmentStatus fulfillmentStatus;
     private String shippingAddress;
     private String contactPhone;
+    private String trackingNumber;
+    private String cancellationReason;
     private Instant createdAt;
     private List<QuotationItemDTO> items;
 
@@ -55,6 +57,12 @@ public class CheckoutResponse {
 
     public String getContactPhone() { return contactPhone; }
     public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
+
+    public String getTrackingNumber() { return trackingNumber; }
+    public void setTrackingNumber(String trackingNumber) { this.trackingNumber = trackingNumber; }
+
+    public String getCancellationReason() { return cancellationReason; }
+    public void setCancellationReason(String cancellationReason) { this.cancellationReason = cancellationReason; }
 
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }

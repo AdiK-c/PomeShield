@@ -146,6 +146,9 @@ public class CatalogServiceImpl implements CatalogService {
         product.setToxicityClassification(request.getToxicityClassification());
         product.setRequiresPrescription(request.isRequiresPrescription());
         product.setStandardPackSize(request.getStandardPackSize().trim());
+        product.setDescription(request.getDescription());
+        product.setImageUrl(request.getImageUrl());
+        product.setFeatured(request.isFeatured());
         product.setActive(true);
         product.setCreatedAt(Instant.now());
         product.setUpdatedAt(Instant.now());
@@ -219,6 +222,15 @@ public class CatalogServiceImpl implements CatalogService {
         if (request.getStandardPackSize() != null && !request.getStandardPackSize().isBlank()) {
             product.setStandardPackSize(request.getStandardPackSize().trim());
         }
+        if (request.getDescription() != null) {
+            product.setDescription(request.getDescription().trim());
+        }
+        if (request.getImageUrl() != null) {
+            product.setImageUrl(request.getImageUrl().trim());
+        }
+        if (request.getFeatured() != null) {
+            product.setFeatured(request.getFeatured());
+        }
         if (request.getActive() != null) {
             product.setActive(request.getActive());
         }
@@ -234,6 +246,35 @@ public class CatalogServiceImpl implements CatalogService {
         product.setUpdatedAt(Instant.now());
         Product saved = productRepository.save(product);
         log.info("Product #{} updated by '{}'", saved.getId(), username);
+        return ProductResponse.fromEntity(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ProductResponse> getProductsForAdmin(Boolean active, String category, String search, Pageable pageable) {
+        String cleanCategory = (category != null && !category.isBlank()) ? category.trim().toLowerCase() : null;
+        String cleanSearch = (search != null && !search.isBlank()) ? "%" + search.trim().toLowerCase() + "%" : null;
+
+        Page<Product> products = productRepository.findAllProductsAdminWithFilters(
+                active, cleanCategory, null, null, cleanSearch, pageable
+        );
+        return products.map(ProductResponse::fromEntity);
+    }
+
+    @Override
+    @Transactional
+    public ProductResponse toggleProductStatus(Long productId, boolean active, String adminUsername) {
+        User admin = getUserByUsername(adminUsername);
+        if (admin.getRole() != Role.ROLE_ADMIN) {
+            throw new ForbiddenException("Only administrators can toggle product status");
+        }
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + productId));
+        product.setActive(active);
+        product.setUpdatedAt(Instant.now());
+        Product saved = productRepository.save(product);
+        log.info("Product ID {} ('{}') status changed to active={} by admin '{}'",
+                saved.getId(), saved.getBrandName(), active, adminUsername);
         return ProductResponse.fromEntity(saved);
     }
 

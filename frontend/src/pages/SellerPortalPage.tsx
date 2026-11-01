@@ -6,6 +6,7 @@ import {
   SellerApplicationData,
   SellerProfileData,
   SellerInventoryItem,
+  SellerDashboardData,
   Product,
   Quotation,
   TreatmentRequest,
@@ -29,6 +30,10 @@ import {
   Eye,
   ShieldCheck,
   ChevronRight,
+  TrendingUp,
+  BarChart3,
+  DollarSign,
+  ShoppingBag,
 } from 'lucide-react';
 
 export const SellerPortalPage: React.FC = () => {
@@ -43,7 +48,8 @@ export const SellerPortalPage: React.FC = () => {
   // Application & Profile
   const [application, setApplication] = useState<SellerApplicationData | null>(null);
   const [profile, setProfile] = useState<SellerProfileData | null>(null);
-  const [activeTab, setActiveTab] = useState<'requests' | 'quotations' | 'inventory' | 'profile'>('requests');
+  const [dashboardData, setDashboardData] = useState<SellerDashboardData | null>(null);
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'requests' | 'quotations' | 'inventory' | 'profile'>('dashboard');
 
   // Application form fields (if not yet applied)
   const [businessName, setBusinessName] = useState('');
@@ -105,10 +111,15 @@ export const SellerPortalPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
+      let activeSeller = user?.role === 'ROLE_SELLER';
+
       // 1. Try to load profile (if approved)
       try {
         const prof = await marketplaceService.getSellerProfile();
         setProfile(prof);
+        if (prof?.active) {
+          activeSeller = true;
+        }
       } catch (err: any) {
         setProfile(null);
       }
@@ -131,16 +142,18 @@ export const SellerPortalPage: React.FC = () => {
       }
 
       // 4. If approved or active seller, load operational data
-      if (user?.role === 'ROLE_SELLER' || profile?.active) {
-        const [inv, requests, quotes] = await Promise.allSettled([
+      if (activeSeller) {
+        const [inv, requests, quotes, dash] = await Promise.allSettled([
           marketplaceService.getSellerInventory(),
           marketplaceService.getSellerMatchedRequests(),
           marketplaceService.getSellerQuotations(),
+          marketplaceService.getSellerDashboard(),
         ]);
 
-        if (inv.status === 'fulfilled') setInventory(inv.value);
-        if (requests.status === 'fulfilled') setMatchedRequests(requests.value);
-        if (quotes.status === 'fulfilled') setSellerQuotes(quotes.value);
+        if (inv.status === 'fulfilled') setInventory(Array.isArray(inv.value) ? inv.value : []);
+        if (requests.status === 'fulfilled') setMatchedRequests(Array.isArray(requests.value) ? requests.value : []);
+        if (quotes.status === 'fulfilled') setSellerQuotes(Array.isArray(quotes.value) ? quotes.value : []);
+        if (dash.status === 'fulfilled') setDashboardData(dash.value);
       }
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Error loading seller data.');
@@ -588,46 +601,196 @@ export const SellerPortalPage: React.FC = () => {
         /* Approved Seller Operations Portal */
         <div className="space-y-6">
           {/* Navigation Tabs */}
-          <div className="flex border-b border-gray-200 space-x-6">
+          <div className="flex border-b border-gray-200 space-x-6 overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => setActiveTab('dashboard')}
+              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 whitespace-nowrap transition ${
+                activeTab === 'dashboard'
+                  ? 'border-emerald-600 text-emerald-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <BarChart3 className="w-4 h-4" />
+              {t('sellerDashboard')}
+            </button>
+
             <button
               type="button"
               onClick={() => setActiveTab('requests')}
-              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition ${
+              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 whitespace-nowrap transition ${
                 activeTab === 'requests'
                   ? 'border-emerald-600 text-emerald-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
               <FileText className="w-4 h-4" />
-              Matched Farmer Requests ({matchedRequests.length})
+              Matched Farmer Requests ({matchedRequests?.length || 0})
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('quotations')}
-              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition ${
+              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 whitespace-nowrap transition ${
                 activeTab === 'quotations'
                   ? 'border-emerald-600 text-emerald-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
               <Send className="w-4 h-4" />
-              Active Quotations ({sellerQuotes.length})
+              Active Quotations ({sellerQuotes?.length || 0})
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('inventory')}
-              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition ${
+              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 whitespace-nowrap transition ${
                 activeTab === 'inventory'
                   ? 'border-emerald-600 text-emerald-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
               <Package className="w-4 h-4" />
-              Store Inventory ({inventory.length})
+              Store Inventory ({inventory?.length || 0})
             </button>
           </div>
+
+          {/* Tab 0: Seller Real-Time Dashboard */}
+          {activeTab === 'dashboard' && (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">{profile?.businessName || t('sellerDashboard')}</h3>
+                  <p className="text-xs text-gray-500">
+                    Real-time catalog metrics, inventory levels, order pipeline, and revenue settlements.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={loadPortalData}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition w-fit"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Refresh Metrics
+                </button>
+              </div>
+
+              {/* Metric Cards Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-4 bg-white rounded-xl border border-gray-200 shadow-xs">
+                  <div className="flex items-center justify-between text-gray-500 mb-2">
+                    <span className="text-xs font-semibold uppercase">{t('totalProducts')}</span>
+                    <Package className="w-5 h-5 text-emerald-600" />
+                  </div>
+                  <div className="text-2xl font-extrabold text-gray-900">
+                    {dashboardData?.totalProducts ?? inventory.length}
+                  </div>
+                  <div className="text-[11px] text-gray-500 mt-1 flex gap-2">
+                    <span className="text-emerald-700 font-semibold">{dashboardData?.activeProducts ?? inventory.filter(i => i.available).length} active</span>
+                    <span>•</span>
+                    <span className="text-rose-600 font-semibold">{dashboardData?.outOfStockProducts ?? 0} out of stock</span>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-white rounded-xl border border-gray-200 shadow-xs">
+                  <div className="flex items-center justify-between text-gray-500 mb-2">
+                    <span className="text-xs font-semibold uppercase">Orders Pipeline</span>
+                    <ShoppingBag className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <div className="text-2xl font-extrabold text-gray-900">
+                    {dashboardData?.totalOrders ?? 0}
+                  </div>
+                  <div className="text-[11px] text-gray-500 mt-1 flex gap-2">
+                    <span className="text-amber-700 font-semibold">{dashboardData?.pendingOrders ?? 0} pending</span>
+                    <span>•</span>
+                    <span className="text-blue-700 font-semibold">{dashboardData?.dispatchedOrders ?? 0} dispatched</span>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-white rounded-xl border border-gray-200 shadow-xs">
+                  <div className="flex items-center justify-between text-gray-500 mb-2">
+                    <span className="text-xs font-semibold uppercase">Fulfillments</span>
+                    <Truck className="w-5 h-5 text-indigo-600" />
+                  </div>
+                  <div className="text-2xl font-extrabold text-gray-900">
+                    {dashboardData?.completedOrders ?? 0}
+                  </div>
+                  <div className="text-[11px] text-gray-500 mt-1 flex gap-2">
+                    <span className="text-emerald-700 font-semibold">{dashboardData?.completedOrders ?? 0} delivered</span>
+                    <span>•</span>
+                    <span className="text-gray-500 font-semibold">{dashboardData?.cancelledOrders ?? 0} cancelled</span>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-white rounded-xl border border-gray-200 shadow-xs">
+                  <div className="flex items-center justify-between text-gray-500 mb-2">
+                    <span className="text-xs font-semibold uppercase">{t('totalRevenue')}</span>
+                    <DollarSign className="w-5 h-5 text-emerald-700" />
+                  </div>
+                  <div className="text-2xl font-extrabold text-emerald-800 font-mono">
+                    ₹{(((dashboardData?.totalRevenueInPaise ?? 0) / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  </div>
+                  <div className="text-[11px] text-emerald-600 mt-1">Settled offline & online orders</div>
+                </div>
+              </div>
+
+              {/* Recent Orders Overview */}
+              <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+                <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-gray-50">
+                  <h4 className="font-bold text-gray-900 text-sm flex items-center gap-2">
+                    <ShoppingBag className="w-4 h-4 text-emerald-700" />
+                    {t('recentOrders')}
+                  </h4>
+                  <a
+                    href="/orders"
+                    className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1"
+                  >
+                    View All Orders <ChevronRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+
+                {dashboardData?.recentOrders && dashboardData.recentOrders.length > 0 ? (
+                  <div className="divide-y divide-gray-200 text-xs">
+                    {dashboardData.recentOrders.map((ord) => (
+                      <div key={ord.orderId || ord.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-gray-50 transition">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono font-bold text-gray-900">{ord.orderNumber}</span>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              ord.fulfillmentStatus === 'DELIVERED' ? 'bg-emerald-100 text-emerald-800'
+                              : ord.fulfillmentStatus === 'DISPATCHED' ? 'bg-blue-100 text-blue-800'
+                              : ord.fulfillmentStatus === 'CANCELLED' ? 'bg-rose-100 text-rose-800'
+                              : 'bg-amber-100 text-amber-800'
+                            }`}>
+                              {ord.fulfillmentStatus}
+                            </span>
+                          </div>
+                          <p className="text-gray-500 text-[11px] mt-0.5">
+                            {new Date(ord.createdAt).toLocaleString()} • {ord.items?.length || 0} items
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <span className="font-bold text-sm text-gray-900 font-mono">
+                            ₹{(ord.totalAmountInPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          </span>
+                          <a
+                            href="/orders"
+                            className="px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded font-semibold transition"
+                          >
+                            Manage
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-8 text-center text-gray-500 text-xs">
+                    No orders placed yet. As farmers accept your quotations, orders will populate here automatically.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Tab 1: Matched Requests */}
           {activeTab === 'requests' && (

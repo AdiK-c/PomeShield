@@ -311,6 +311,10 @@ public class CheckoutServiceImpl implements CheckoutService {
         OrderFulfillmentStatus current = order.getFulfillmentStatus();
         OrderFulfillmentStatus next = request.getStatus();
 
+        if (request.getTrackingNumber() != null && !request.getTrackingNumber().isBlank()) {
+            order.setTrackingNumber(request.getTrackingNumber().trim());
+        }
+
         if (next == OrderFulfillmentStatus.CANCELLED) {
             if (isFarmer && current != OrderFulfillmentStatus.CREATED) {
                 throw new BadRequestException("Farmers can only cancel orders before seller confirmation");
@@ -321,6 +325,10 @@ public class CheckoutServiceImpl implements CheckoutService {
             if (current == OrderFulfillmentStatus.DELIVERED || current == OrderFulfillmentStatus.CANCELLED) {
                 throw new BadRequestException("Order in " + current + " status cannot be cancelled");
             }
+            if (request.getNotes() != null && !request.getNotes().isBlank()) {
+                order.setCancellationReason(request.getNotes().trim());
+            }
+            restoreInventoryOnCancellation(order);
         } else {
             if (!isSeller && !isAdmin) {
                 throw new ForbiddenException("Only the seller or administrator can update order fulfillment status");
@@ -343,7 +351,7 @@ public class CheckoutServiceImpl implements CheckoutService {
                 order.getFarmerUser(),
                 "ORDER_STATUS_CHANGED",
                 "Order Status: " + next,
-                "Your order " + order.getOrderNumber() + " status is now " + next + (request.getTrackingNumber() != null ? " (Tracking: " + request.getTrackingNumber() + ")" : ""),
+                "Your order " + order.getOrderNumber() + " status is now " + next + (order.getTrackingNumber() != null ? " (Tracking: " + order.getTrackingNumber() + ")" : ""),
                 "ORDER",
                 order.getId()
         );
@@ -359,6 +367,80 @@ public class CheckoutServiceImpl implements CheckoutService {
         }
 
         return mapOrderToResponse(order);
+    }
+
+    @Override
+    @Transactional
+    public CheckoutResponse cancelOrder(Long orderId, String username, String reason) {
+        User user = getUserByUsername(username);
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+
+        boolean isFarmer = order.getFarmerUser().getId().equals(user.getId());
+        boolean isSeller = order.getSeller().getUser().getId().equals(user.getId());
+        boolean isAdmin = user.getRole() == com.pomegranate.backend.entity.Role.ROLE_ADMIN;
+
+        if (!isFarmer && !isSeller && !isAdmin) {
+            throw new ForbiddenException("Not authorized to cancel this order");
+        }
+
+        OrderFulfillmentStatus current = order.getFulfillmentStatus();
+        if (current == OrderFulfillmentStatus.DELIVERED) {
+            throw new BadRequestException("Delivered orders cannot be cancelled");
+        }
+        if (current == OrderFulfillmentStatus.CANCELLED) {
+            throw new BadRequestException("Order is already cancelled");
+        }
+        if (isFarmer && current != OrderFulfillmentStatus.CREATED && current != OrderFulfillmentStatus.CONFIRMED) {
+            throw new BadRequestException("Farmers can only cancel orders prior to dispatch");
+        }
+
+        restoreInventoryOnCancellation(order);
+
+        order.setFulfillmentStatus(OrderFulfillmentStatus.CANCELLED);
+        String finalReason = (reason != null && !reason.isBlank()) ? reason.trim() : "Cancelled by " + user.getUsername();
+        order.setCancellationReason(finalReason);
+        order.setUpdatedAt(Instant.now());
+        order = orderRepository.save(order);
+
+        log.info("Order {} cancelled by user '{}' with reason: {}", order.getOrderNumber(), username, finalReason);
+
+        notificationService.sendNotification(
+                order.getFarmerUser(),
+                "ORDER_CANCELLED",
+                "Order Cancelled",
+                "Order " + order.getOrderNumber() + " has been cancelled. Reason: " + finalReason,
+                "ORDER",
+                order.getId()
+        );
+        notificationService.sendNotification(
+                order.getSeller().getUser(),
+                "ORDER_CANCELLED",
+                "Order Cancelled",
+                "Order " + order.getOrderNumber() + " has been cancelled by " + user.getUsername() + ". Reason: " + finalReason,
+                "ORDER",
+                order.getId()
+        );
+
+        return mapOrderToResponse(order);
+    }
+
+    private void restoreInventoryOnCancellation(Order order) {
+        List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
+        for (OrderItem item : items) {
+            if (item.getSellerInventory() != null) {
+                SellerInventory inv = inventoryRepository.findByIdForUpdate(item.getSellerInventory().getId()).orElse(null);
+                if (inv != null) {
+                    inv.setStockQuantity(inv.getStockQuantity() + item.getQuantity());
+                    inventoryRepository.save(inv);
+                }
+            }
+            if (item.getReservation() != null) {
+                InventoryReservation res = item.getReservation();
+                res.setStatus(ReservationStatus.RELEASED_CANCELLED);
+                reservationRepository.save(res);
+            }
+        }
     }
 
     private CheckoutResponse mapOrderToResponse(Order order) {
@@ -407,6 +489,8 @@ public class CheckoutServiceImpl implements CheckoutService {
         response.setFulfillmentStatus(order.getFulfillmentStatus());
         response.setShippingAddress(order.getShippingAddress());
         response.setContactPhone(order.getContactPhone());
+        response.setTrackingNumber(order.getTrackingNumber());
+        response.setCancellationReason(order.getCancellationReason());
         response.setCreatedAt(order.getCreatedAt());
         response.setItems(itemDTOs);
         return response;
