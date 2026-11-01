@@ -1,0 +1,6 @@
+image_id,file_name,true_class,xgb_predicted,xgb_confidence,xgb_correct,ridge_predicted,ridge_confidence,ridge_correct,models_agreed
+IMG_20230813_151714_1,IMG_20230813_151714_1.jpg,alternaria,bacterial_blight,0.9252,False,bacterial_blight,0.301,False,True
+IMG_20230813_151558,IMG_20230813_151558.jpg,anthracnose,anthracnose,0.8833,True,anthracnose,0.3737,True,True
+IMG_20230813_090027,IMG_20230813_090027.jpg,bacterial_blight,bacterial_blight,0.8397,True,bacterial_blight,0.3331,True,True
+IMG_20230813_152055_1,IMG_20230813_152055_1.jpg,cercospora,cercospora,0.9211,True,cercospora,0.3563,True,True
+IMG_20230910_102218_1,IMG_20230910_102218_1.jpg,healthy,healthy,0.869,True,healthy,0.3063,True,True
