@@ -270,6 +270,31 @@ export const translations: Translations = {
   safetyInstructions: { en: 'Safety Instructions & Toxicology', mr: 'सुरक्षा सूचना आणि विषविज्ञान' },
   toxicologyClassification: { en: 'Toxicity Classification', mr: 'विषारीपणा वर्ग' },
   antidoteNotice: { en: 'Antidote Statement', mr: 'विषबाधा उपाय' },
+
+  // Phase 5 Razorpay Payment Integration
+  payOnline: { en: 'Pay Online (Razorpay)', mr: 'ऑनलाइन पैसे द्या (Razorpay)' },
+  payWithRazorpay: { en: 'Pay with Razorpay', mr: 'Razorpay द्वारे पैसे द्या' },
+  paymentHistory: { en: 'Payment History', mr: 'पेमेंट इतिहास' },
+  paymentsAndGateway: { en: 'Payments & Gateway', mr: 'पेमेंट आणि गेटवे' },
+  paymentStatus: { en: 'Payment Status', mr: 'पेमेंट स्थिती' },
+  initiatingPayment: { en: 'Initiating Razorpay payment...', mr: 'Razorpay पेमेंट सुरू करत आहे...' },
+  paymentSuccessTitle: { en: 'Payment Verified & Confirmed', mr: 'पेमेंट यशस्वीरित्या पडताळले गेले' },
+  paymentSuccessMsg: { en: 'Your payment was successfully verified with Razorpay. Order status updated to PAID.', mr: 'तुमचे पेमेंट Razorpay सह यशस्वीरित्या पडताळले गेले. ऑर्डर स्थिती PAID झाली आहे.' },
+  paymentFailedTitle: { en: 'Payment Failed', mr: 'पेमेंट अयशस्वी झाले' },
+  paymentFailedMsg: { en: 'Online payment could not be completed. You can safely retry payment.', mr: 'ऑनलाइन पेमेंट पूर्ण होऊ शकले नाही. तुम्ही पुन्हा सुरक्षितपणे प्रयत्न करू शकता.' },
+  retryPayment: { en: 'Retry Payment', mr: 'पुन्हा पेमेंट करा' },
+  transactionReference: { en: 'Transaction Reference', mr: 'व्यवहार संदर्भ' },
+  gatewayOrderId: { en: 'Gateway Order ID', mr: 'गेटवे ऑर्डर आयडी' },
+  gatewayPaymentId: { en: 'Gateway Payment ID', mr: 'गेटवे पेमेंट आयडी' },
+  signatureVerified: { en: 'Signature Verified', mr: 'स्वाक्षरी पडताळली' },
+  capturedRevenue: { en: 'Total Captured Revenue', mr: 'एकूण वसूल महसूल' },
+  pendingPayments: { en: 'Pending Payments', mr: 'प्रलंबित पेमेंट्स' },
+  failedPayments: { en: 'Failed Payments', mr: 'अयशस्वी पेमेंट्स' },
+  refundedAmount: { en: 'Total Refunded', mr: 'एकूण परतावा' },
+  issueRefund: { en: 'Issue Refund', mr: 'परतावा जारी करा' },
+  refundAmountPaise: { en: 'Refund Amount (₹)', mr: 'परतावा रक्कम (₹)' },
+  refundReason: { en: 'Refund Reason', mr: 'परतावा कारण' },
+  confirmRefund: { en: 'Confirm Refund', mr: 'परताव्याची पुष्टी करा' },
 };
 
 interface LanguageContextType {

@@ -764,6 +764,14 @@ export const SellerPortalPage: React.FC = () => {
                             }`}>
                               {ord.fulfillmentStatus}
                             </span>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              ord.paymentStatus === 'PAID' ? 'bg-emerald-100 text-emerald-800'
+                              : ord.paymentStatus === 'REFUNDED' ? 'bg-purple-100 text-purple-800'
+                              : ord.paymentStatus === 'FAILED' ? 'bg-rose-100 text-rose-800'
+                              : 'bg-amber-50 text-amber-700 border border-amber-200'
+                            }`}>
+                              {ord.paymentStatus}
+                            </span>
                           </div>
                           <p className="text-gray-500 text-[11px] mt-0.5">
                             {new Date(ord.createdAt).toLocaleString()} • {ord.items?.length || 0} items

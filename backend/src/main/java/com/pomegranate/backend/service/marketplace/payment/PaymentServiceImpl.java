@@ -2,8 +2,7 @@ package com.pomegranate.backend.service.marketplace.payment;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.pomegranate.backend.dto.marketplace.PaymentInitiateRequest;
-import com.pomegranate.backend.dto.marketplace.PaymentInitiateResponse;
+import com.pomegranate.backend.dto.marketplace.*;
 import com.pomegranate.backend.entity.User;
 import com.pomegranate.backend.entity.marketplace.*;
 import com.pomegranate.backend.exception.BadRequestException;
@@ -21,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class PaymentServiceImpl implements PaymentService {
@@ -135,6 +135,220 @@ public class PaymentServiceImpl implements PaymentService {
         response.setCurrency(attempt.getCurrency());
         response.setKeyId(orderResult.getKeyId());
         return response;
+    }
+
+    @Override
+    @Transactional
+    public PaymentVerifyResponse verifyPayment(String farmerUsername, PaymentVerifyRequest request) {
+        User farmer = getUserByUsername(farmerUsername);
+
+        PaymentAttempt attempt = paymentAttemptRepository.findById(request.getPaymentAttemptId())
+                .orElseThrow(() -> new ResourceNotFoundException("Payment attempt not found: " + request.getPaymentAttemptId()));
+
+        boolean isFarmer = attempt.getFarmer().getId().equals(farmer.getId());
+        boolean isAdmin = farmer.getRole() == com.pomegranate.backend.entity.Role.ROLE_ADMIN;
+        if (!isFarmer && !isAdmin) {
+            throw new ForbiddenException("Payment attempt does not belong to authenticated user");
+        }
+
+        // Lock Order and PaymentAttempt FOR UPDATE
+        Order order = orderRepository.findByIdForUpdate(attempt.getOrder().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + attempt.getOrder().getId()));
+        PaymentAttempt lockedAttempt = paymentAttemptRepository.findByIdForUpdate(attempt.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Payment attempt not found"));
+
+        // Idempotency: if already CAPTURED and PAID, return success
+        if ("CAPTURED".equalsIgnoreCase(lockedAttempt.getGatewayCaptureStatus()) &&
+            order.getPaymentStatus() == OrderPaymentStatus.PAID) {
+            PaymentVerifyResponse response = new PaymentVerifyResponse();
+            response.setSuccess(true);
+            response.setPaymentAttemptId(lockedAttempt.getId());
+            response.setOrderId(order.getId());
+            response.setOrderNumber(order.getOrderNumber());
+            response.setPaymentStatus("PAID");
+            response.setGatewayPaymentId(lockedAttempt.getGatewayPaymentId());
+            response.setAmountInPaise(lockedAttempt.getAmountInPaise());
+            response.setCurrency(lockedAttempt.getCurrency());
+            response.setMessage("Payment already verified and confirmed");
+            return response;
+        }
+
+        // Verify Razorpay callback signature
+        boolean isValid = gatewayProvider.verifyPaymentSignature(
+                request.getRazorpayOrderId(),
+                request.getRazorpayPaymentId(),
+                request.getRazorpaySignature()
+        );
+
+        if (!isValid) {
+            lockedAttempt.setFailureReason("Invalid signature verification failed");
+            lockedAttempt.setGatewayCaptureStatus("FAILED");
+            paymentAttemptRepository.save(lockedAttempt);
+            throw new BadRequestException("Invalid payment signature verification failed");
+        }
+
+        // Signature is valid: persist verification
+        lockedAttempt.setSignatureVerified(true);
+        lockedAttempt.setGatewaySignature(request.getRazorpaySignature());
+        lockedAttempt.setGatewayPaymentId(request.getRazorpayPaymentId());
+        lockedAttempt.setGatewayCaptureStatus("CAPTURED");
+        lockedAttempt.setVerifiedAt(Instant.now());
+        lockedAttempt.setReconciledAt(Instant.now());
+        lockedAttempt.setFailureReason(null);
+        paymentAttemptRepository.save(lockedAttempt);
+
+        order.setPaidAmountInPaise(order.getTotalAmountInPaise());
+        order.setPaymentStatus(OrderPaymentStatus.PAID);
+        orderRepository.save(order);
+
+        notificationService.sendNotification(
+                order.getFarmerUser(),
+                "PAYMENT_SUCCESSFUL",
+                "Payment Successful",
+                "Payment of ₹" + (order.getPaidAmountInPaise() / 100.0) + " received for order " + order.getOrderNumber(),
+                "ORDER",
+                order.getId()
+        );
+        notificationService.sendNotification(
+                order.getSeller().getUser(),
+                "PAYMENT_SUCCESSFUL",
+                "Payment Received",
+                "Customer completed online payment for order " + order.getOrderNumber(),
+                "ORDER",
+                order.getId()
+        );
+
+        PaymentVerifyResponse response = new PaymentVerifyResponse();
+        response.setSuccess(true);
+        response.setPaymentAttemptId(lockedAttempt.getId());
+        response.setOrderId(order.getId());
+        response.setOrderNumber(order.getOrderNumber());
+        response.setPaymentStatus("PAID");
+        response.setGatewayPaymentId(lockedAttempt.getGatewayPaymentId());
+        response.setAmountInPaise(lockedAttempt.getAmountInPaise());
+        response.setCurrency(lockedAttempt.getCurrency());
+        response.setMessage("Payment verified and confirmed successfully");
+        return response;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PaymentAttemptDTO> getMyPayments(String farmerUsername) {
+        User farmer = getUserByUsername(farmerUsername);
+        List<PaymentAttempt> attempts = paymentAttemptRepository.findByFarmerIdOrderByCreatedAtDesc(farmer.getId());
+        return attempts.stream().map(this::mapToDTO).collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaymentAttemptDTO getPaymentById(Long id, String username) {
+        User user = getUserByUsername(username);
+        PaymentAttempt attempt = paymentAttemptRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Payment attempt not found: " + id));
+
+        boolean isFarmer = attempt.getFarmer().getId().equals(user.getId());
+        boolean isSeller = attempt.getSeller().getUser().getId().equals(user.getId());
+        boolean isAdmin = user.getRole() == com.pomegranate.backend.entity.Role.ROLE_ADMIN;
+        if (!isFarmer && !isSeller && !isAdmin) {
+            throw new ForbiddenException("Not authorized to view this payment attempt");
+        }
+
+        return mapToDTO(attempt);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaymentAttemptDTO getPaymentByOrderId(Long orderId, String username) {
+        User user = getUserByUsername(username);
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+
+        boolean isFarmer = order.getFarmerUser().getId().equals(user.getId());
+        boolean isSeller = order.getSeller().getUser().getId().equals(user.getId());
+        boolean isAdmin = user.getRole() == com.pomegranate.backend.entity.Role.ROLE_ADMIN;
+        if (!isFarmer && !isSeller && !isAdmin) {
+            throw new ForbiddenException("Not authorized to view payment for this order");
+        }
+
+        PaymentAttempt attempt = paymentAttemptRepository.findTopByOrderIdOrderByCreatedAtDesc(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("No payment attempts found for order: " + orderId));
+
+        return mapToDTO(attempt);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AdminPaymentSummaryDTO getAdminPaymentSummary(String search, String status) {
+        List<PaymentAttempt> all = paymentAttemptRepository.findAllByOrderByCreatedAtDesc();
+
+        long totalCapturedPaise = 0L;
+        long pendingPaise = 0L;
+        long failedCount = 0L;
+        long successfulCount = 0L;
+        long refundedPaise = 0L;
+
+        for (PaymentAttempt pa : all) {
+            String capture = pa.getGatewayCaptureStatus();
+            if ("CAPTURED".equalsIgnoreCase(capture)) {
+                totalCapturedPaise += pa.getAmountInPaise();
+                successfulCount++;
+            } else if ("PENDING".equalsIgnoreCase(capture)) {
+                pendingPaise += pa.getAmountInPaise();
+            } else if ("FAILED".equalsIgnoreCase(capture)) {
+                failedCount++;
+            }
+
+            if ("REFUNDED".equalsIgnoreCase(pa.getRefundStatus()) || "PARTIALLY_REFUNDED".equalsIgnoreCase(pa.getRefundStatus())) {
+                refundedPaise += pa.getAmountInPaise();
+            }
+        }
+
+        List<PaymentAttempt> filtered = all.stream().filter(pa -> {
+            if (status != null && !status.isBlank() && !"ALL".equalsIgnoreCase(status)) {
+                if (!status.equalsIgnoreCase(pa.getGatewayCaptureStatus())) {
+                    return false;
+                }
+            }
+            if (search != null && !search.isBlank()) {
+                String term = search.toLowerCase();
+                boolean matchesOrder = pa.getOrder() != null && pa.getOrder().getOrderNumber().toLowerCase().contains(term);
+                boolean matchesPaymentId = pa.getGatewayPaymentId() != null && pa.getGatewayPaymentId().toLowerCase().contains(term);
+                boolean matchesOrderId = pa.getGatewayOrderId() != null && pa.getGatewayOrderId().toLowerCase().contains(term);
+                return matchesOrder || matchesPaymentId || matchesOrderId;
+            }
+            return true;
+        }).collect(Collectors.toList());
+
+        AdminPaymentSummaryDTO summary = new AdminPaymentSummaryDTO();
+        summary.setTotalCapturedAmountInPaise(totalCapturedPaise);
+        summary.setPendingPaymentAmountInPaise(pendingPaise);
+        summary.setFailedPaymentCount(failedCount);
+        summary.setSuccessfulPaymentCount(successfulCount);
+        summary.setRefundedAmountInPaise(refundedPaise);
+        summary.setPayments(filtered.stream().map(this::mapToDTO).collect(Collectors.toList()));
+        return summary;
+    }
+
+    private PaymentAttemptDTO mapToDTO(PaymentAttempt pa) {
+        PaymentAttemptDTO dto = new PaymentAttemptDTO();
+        dto.setId(pa.getId());
+        if (pa.getOrder() != null) {
+            dto.setOrderId(pa.getOrder().getId());
+            dto.setOrderNumber(pa.getOrder().getOrderNumber());
+        }
+        dto.setAmountInPaise(pa.getAmountInPaise());
+        dto.setCurrency(pa.getCurrency());
+        dto.setPaymentMethod(pa.getPaymentMethod());
+        dto.setGatewayName(pa.getGatewayName());
+        dto.setGatewayOrderId(pa.getGatewayOrderId());
+        dto.setGatewayPaymentId(pa.getGatewayPaymentId());
+        dto.setGatewayCaptureStatus(pa.getGatewayCaptureStatus());
+        dto.setRefundStatus(pa.getRefundStatus());
+        dto.setSignatureVerified(pa.isSignatureVerified());
+        dto.setFailureReason(pa.getFailureReason());
+        dto.setCreatedAt(pa.getCreatedAt());
+        dto.setVerifiedAt(pa.getVerifiedAt());
+        return dto;
     }
 
     @Override

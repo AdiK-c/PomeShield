@@ -7,9 +7,13 @@ public interface PaymentGatewayProvider {
 
     String getGatewayName();
 
+    String getKeyId();
+
     PaymentOrderResult createPaymentOrder(PaymentAttempt attempt);
 
     boolean verifySignature(String rawBody, String signatureHeader, String webhookSecret);
+
+    boolean verifyPaymentSignature(String gatewayOrderId, String gatewayPaymentId, String signature);
 
     PaymentDetailsResult fetchPayment(String paymentId);
 

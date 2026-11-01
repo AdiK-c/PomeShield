@@ -26,4 +26,10 @@ public interface PaymentAttemptRepository extends JpaRepository<PaymentAttempt, 
     Optional<PaymentAttempt> findByGatewayNameAndGatewayPaymentId(String gatewayName, String gatewayPaymentId);
 
     List<PaymentAttempt> findByOrderId(Long orderId);
+
+    Optional<PaymentAttempt> findTopByOrderIdOrderByCreatedAtDesc(Long orderId);
+
+    List<PaymentAttempt> findByFarmerIdOrderByCreatedAtDesc(Long farmerId);
+
+    List<PaymentAttempt> findAllByOrderByCreatedAtDesc();
 }

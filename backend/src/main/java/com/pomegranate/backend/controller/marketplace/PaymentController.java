@@ -32,6 +32,41 @@ public class PaymentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PostMapping("/verify")
+    public ResponseEntity<PaymentVerifyResponse> verifyPayment(
+            @Valid @RequestBody PaymentVerifyRequest request,
+            Authentication authentication) {
+        PaymentVerifyResponse response = paymentService.verifyPayment(authentication.getName(), request);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/my-payments")
+    public ResponseEntity<List<PaymentAttemptDTO>> getMyPayments(Authentication authentication) {
+        return ResponseEntity.ok(paymentService.getMyPayments(authentication.getName()));
+    }
+
+    @GetMapping("/{paymentAttemptId}")
+    public ResponseEntity<PaymentAttemptDTO> getPaymentById(
+            @PathVariable("paymentAttemptId") Long paymentAttemptId,
+            Authentication authentication) {
+        return ResponseEntity.ok(paymentService.getPaymentById(paymentAttemptId, authentication.getName()));
+    }
+
+    @GetMapping("/by-order/{orderId}")
+    public ResponseEntity<PaymentAttemptDTO> getPaymentByOrderId(
+            @PathVariable("orderId") Long orderId,
+            Authentication authentication) {
+        return ResponseEntity.ok(paymentService.getPaymentByOrderId(orderId, authentication.getName()));
+    }
+
+    @GetMapping("/admin/overview")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<AdminPaymentSummaryDTO> getAdminPaymentOverview(
+            @RequestParam(value = "search", required = false) String search,
+            @RequestParam(value = "status", required = false) String status) {
+        return ResponseEntity.ok(paymentService.getAdminPaymentSummary(search, status));
+    }
+
     @PostMapping("/webhook/{gatewayName}")
     public ResponseEntity<Void> handleWebhook(
             @PathVariable("gatewayName") String gatewayName,

@@ -536,4 +536,138 @@ class PaymentIntegrationTest {
         assertThat(completedTask.getStatus()).isEqualTo("COMPLETED");
         assertThat(completedTask.getLeaseToken()).isNotNull();
     }
+
+    @Test
+    @DisplayName("Phase 5: Razorpay Signature Verification -> Order Paid Status Updated")
+    void testVerifyPaymentSignatureValidAndOrderPaid() throws Exception {
+        // 1. Initiate payment
+        PaymentInitiateRequest initReq = new PaymentInitiateRequest(confirmedOrder.getId(), "RAZORPAY");
+        MvcResult initRes = mockMvc.perform(post("/api/v1/payments/initiate")
+                        .header("Authorization", "Bearer " + farmerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(initReq)))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        PaymentInitiateResponse initResp = objectMapper.readValue(initRes.getResponse().getContentAsString(), PaymentInitiateResponse.class);
+        Long attemptId = initResp.getPaymentAttemptId();
+        String gatewayOrderId = initResp.getGatewayOrderId();
+        String gatewayPaymentId = "pay_rzp_phase5_verified";
+
+        // 2. Calculate valid signature
+        String payloadToSign = gatewayOrderId + "|" + gatewayPaymentId;
+        String validSig = calculateHmac(payloadToSign, "secret_test_pomegranate_2026");
+
+        // 3. Verify payment via client callback
+        PaymentVerifyRequest verifyReq = new PaymentVerifyRequest();
+        verifyReq.setPaymentAttemptId(attemptId);
+        verifyReq.setOrderId(confirmedOrder.getId());
+        verifyReq.setRazorpayOrderId(gatewayOrderId);
+        verifyReq.setRazorpayPaymentId(gatewayPaymentId);
+        verifyReq.setRazorpaySignature(validSig);
+
+        MvcResult verifyRes = mockMvc.perform(post("/api/v1/payments/verify")
+                        .header("Authorization", "Bearer " + farmerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(verifyReq)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        PaymentVerifyResponse verifyResp = objectMapper.readValue(verifyRes.getResponse().getContentAsString(), PaymentVerifyResponse.class);
+        assertThat(verifyResp.isSuccess()).isTrue();
+        assertThat(verifyResp.getPaymentStatus()).isEqualTo("PAID");
+        assertThat(verifyResp.getGatewayPaymentId()).isEqualTo(gatewayPaymentId);
+
+        // 4. Assert database persistence
+        Order updatedOrder = orderRepository.findById(confirmedOrder.getId()).orElseThrow();
+        assertThat(updatedOrder.getPaymentStatus()).isEqualTo(OrderPaymentStatus.PAID);
+        assertThat(updatedOrder.getPaidAmountInPaise()).isEqualTo(confirmedOrder.getTotalAmountInPaise());
+
+        PaymentAttempt updatedAttempt = paymentAttemptRepository.findById(attemptId).orElseThrow();
+        assertThat(updatedAttempt.getGatewayCaptureStatus()).isEqualTo("CAPTURED");
+        assertThat(updatedAttempt.isSignatureVerified()).isTrue();
+        assertThat(updatedAttempt.getGatewaySignature()).isEqualTo(validSig);
+        assertThat(updatedAttempt.getVerifiedAt()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("Phase 5: Invalid Razorpay Signature -> Rejected with BadRequest")
+    void testVerifyPaymentSignatureInvalidRejection() throws Exception {
+        PaymentInitiateRequest initReq = new PaymentInitiateRequest(confirmedOrder.getId(), "RAZORPAY");
+        MvcResult initRes = mockMvc.perform(post("/api/v1/payments/initiate")
+                        .header("Authorization", "Bearer " + farmerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(initReq)))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        PaymentInitiateResponse initResp = objectMapper.readValue(initRes.getResponse().getContentAsString(), PaymentInitiateResponse.class);
+
+        PaymentVerifyRequest verifyReq = new PaymentVerifyRequest();
+        verifyReq.setPaymentAttemptId(initResp.getPaymentAttemptId());
+        verifyReq.setOrderId(confirmedOrder.getId());
+        verifyReq.setRazorpayOrderId(initResp.getGatewayOrderId());
+        verifyReq.setRazorpayPaymentId("pay_tampered");
+        verifyReq.setRazorpaySignature("invalid_tampered_signature_hex");
+
+        mockMvc.perform(post("/api/v1/payments/verify")
+                        .header("Authorization", "Bearer " + farmerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(verifyReq)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Phase 5: Farmer Payment History and Payment By Order Lookup")
+    void testFarmerPaymentHistoryAndLookup() throws Exception {
+        // Initiate an attempt
+        PaymentInitiateRequest initReq = new PaymentInitiateRequest(confirmedOrder.getId(), "RAZORPAY");
+        mockMvc.perform(post("/api/v1/payments/initiate")
+                        .header("Authorization", "Bearer " + farmerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(initReq)))
+                .andExpect(status().isCreated());
+
+        // Get my payments
+        MvcResult historyRes = mockMvc.perform(get("/api/v1/payments/my-payments")
+                        .header("Authorization", "Bearer " + farmerToken))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<PaymentAttemptDTO> history = objectMapper.readValue(
+                historyRes.getResponse().getContentAsString(),
+                objectMapper.getTypeFactory().constructCollectionType(List.class, PaymentAttemptDTO.class)
+        );
+        assertThat(history).isNotEmpty();
+        assertThat(history.get(0).getOrderNumber()).isEqualTo(confirmedOrder.getOrderNumber());
+
+        // Get payment by order ID
+        MvcResult orderPaymentRes = mockMvc.perform(get("/api/v1/payments/by-order/" + confirmedOrder.getId())
+                        .header("Authorization", "Bearer " + farmerToken))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        PaymentAttemptDTO dto = objectMapper.readValue(orderPaymentRes.getResponse().getContentAsString(), PaymentAttemptDTO.class);
+        assertThat(dto.getOrderId()).isEqualTo(confirmedOrder.getId());
+        assertThat(dto.getGatewayName()).isEqualTo("RAZORPAY");
+    }
+
+    @Test
+    @DisplayName("Phase 5: Admin Payment Overview and Metrics Security Access")
+    void testAdminPaymentOverviewAndSummary() throws Exception {
+        // Farmer is forbidden
+        mockMvc.perform(get("/api/v1/admin/payments")
+                        .header("Authorization", "Bearer " + farmerToken))
+                .andExpect(status().isForbidden());
+
+        // Admin can access summary and payments list
+        MvcResult adminRes = mockMvc.perform(get("/api/v1/admin/payments")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        AdminPaymentSummaryDTO summary = objectMapper.readValue(adminRes.getResponse().getContentAsString(), AdminPaymentSummaryDTO.class);
+        assertThat(summary).isNotNull();
+        assertThat(summary.getPayments()).isNotNull();
+    }
 }

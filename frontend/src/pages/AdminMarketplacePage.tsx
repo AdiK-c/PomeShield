@@ -7,6 +7,8 @@ import {
   SellerProfileData,
   OrderResponse,
   Product,
+  AdminPaymentSummary,
+  PaymentAttemptDTO,
 } from '../types/marketplace';
 import {
   ShieldCheck,
@@ -26,13 +28,16 @@ import {
   Eye,
   Check,
   ShoppingBag,
+  CreditCard,
+  DollarSign,
+  RotateCcw,
 } from 'lucide-react';
 
 export const AdminMarketplacePage: React.FC = () => {
   const { user } = useAuth();
   const { t, language } = useLanguage();
 
-  const [activeTab, setActiveTab] = useState<'applications' | 'sellers' | 'products' | 'orders' | 'disputes'>('applications');
+  const [activeTab, setActiveTab] = useState<'applications' | 'sellers' | 'products' | 'orders' | 'disputes' | 'payments'>('applications');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -42,9 +47,19 @@ export const AdminMarketplacePage: React.FC = () => {
   const [sellers, setSellers] = useState<SellerProfileData[]>([]);
   const [orders, setOrders] = useState<OrderResponse[]>([]);
   const [adminProducts, setAdminProducts] = useState<Product[]>([]);
+  const [paymentSummary, setPaymentSummary] = useState<AdminPaymentSummary | null>(null);
   const [togglingProductId, setTogglingProductId] = useState<number | null>(null);
   const [productSearch, setProductSearch] = useState<string>('');
   const [productStatusFilter, setProductStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
+
+  // Payment Moderation & Refund state
+  const [paymentSearch, setPaymentSearch] = useState<string>('');
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState<string>('ALL');
+  const [showRefundModal, setShowRefundModal] = useState<boolean>(false);
+  const [selectedPaymentForRefund, setSelectedPaymentForRefund] = useState<PaymentAttemptDTO | null>(null);
+  const [refundAmountPaise, setRefundAmountPaise] = useState<string>('');
+  const [refundReason, setRefundReason] = useState<string>('');
+  const [submittingRefund, setSubmittingRefund] = useState<boolean>(false);
 
   // Review Modal
   const [selectedApp, setSelectedApp] = useState<SellerApplicationData | null>(null);
@@ -67,21 +82,52 @@ export const AdminMarketplacePage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [appsRes, sellersRes, ordersRes, prodsRes] = await Promise.allSettled([
+      const [appsRes, sellersRes, ordersRes, prodsRes, payRes] = await Promise.allSettled([
         marketplaceService.getAdminSellerApplications(),
         marketplaceService.getAdminSellers(),
         marketplaceService.getAdminOrders(),
         marketplaceService.getAdminProducts(),
+        marketplaceService.getAdminPaymentSummary(),
       ]);
 
       if (appsRes.status === 'fulfilled') setApplications(appsRes.value);
       if (sellersRes.status === 'fulfilled') setSellers(sellersRes.value);
       if (ordersRes.status === 'fulfilled') setOrders(ordersRes.value);
       if (prodsRes.status === 'fulfilled') setAdminProducts(prodsRes.value);
+      if (payRes.status === 'fulfilled') setPaymentSummary(payRes.value);
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Failed to load administrative data.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOpenRefundModal = (pa: PaymentAttemptDTO) => {
+    setSelectedPaymentForRefund(pa);
+    setRefundAmountPaise(((pa.amountInPaise || 0) / 100).toString());
+    setRefundReason('Administrative refund requested');
+    setShowRefundModal(true);
+  };
+
+  const handleConfirmRefund = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedPaymentForRefund) return;
+    setSubmittingRefund(true);
+    try {
+      const amountPaise = Math.round(parseFloat(refundAmountPaise) * 100);
+      await marketplaceService.initiatePaymentRefund({
+        paymentAttemptId: selectedPaymentForRefund.id,
+        amountInPaise: amountPaise,
+        reason: refundReason.trim(),
+      });
+      setSuccessMessage(`Refund of ₹${refundAmountPaise} processed successfully.`);
+      setShowRefundModal(false);
+      setSelectedPaymentForRefund(null);
+      loadData();
+    } catch (err: any) {
+      alert(err.response?.data?.message || err.message || 'Failed to issue refund.');
+    } finally {
+      setSubmittingRefund(false);
     }
   };
 
@@ -294,6 +340,19 @@ export const AdminMarketplacePage: React.FC = () => {
         >
           <AlertTriangle className="w-4 h-4" />
           Payment Disputes ({disputedReceipts.length})
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('payments')}
+          className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition ${
+            activeTab === 'payments'
+              ? 'border-emerald-600 text-emerald-600'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          <CreditCard className="w-4 h-4" />
+          {t('paymentsAndGateway')} ({paymentSummary?.payments?.length || 0})
         </button>
       </div>
 
@@ -678,6 +737,192 @@ export const AdminMarketplacePage: React.FC = () => {
         </div>
       )}
 
+      {/* Tab 6: Razorpay Payments & Gateway Moderation */}
+      {activeTab === 'payments' && (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-base font-bold text-gray-900">{t('paymentsAndGateway')}</h3>
+              <p className="text-xs text-gray-500">
+                Monitor live transactions, signature verification results, gateway capture states, and administrative refunds.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={loadData}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded text-xs font-semibold text-gray-700 hover:bg-gray-50 transition"
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> Refresh
+            </button>
+          </div>
+
+          {/* Metric Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+              <div className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">{t('capturedRevenue')}</div>
+              <div className="text-xl font-extrabold text-emerald-900 font-mono mt-1">
+                ₹{(((paymentSummary?.totalCapturedAmountInPaise ?? 0) / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              </div>
+              <div className="text-[10px] text-emerald-600 mt-0.5">Verified online orders</div>
+            </div>
+
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+              <div className="text-[11px] font-bold text-amber-800 uppercase tracking-wider">{t('pendingPayments')}</div>
+              <div className="text-xl font-extrabold text-amber-900 font-mono mt-1">
+                ₹{(((paymentSummary?.pendingPaymentAmountInPaise ?? 0) / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              </div>
+              <div className="text-[10px] text-amber-600 mt-0.5">Awaiting capture/checkout</div>
+            </div>
+
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl">
+              <div className="text-[11px] font-bold text-blue-800 uppercase tracking-wider">Success Count</div>
+              <div className="text-xl font-extrabold text-blue-900 font-mono mt-1">
+                {paymentSummary?.successfulPaymentCount ?? 0}
+              </div>
+              <div className="text-[10px] text-blue-600 mt-0.5">Captured payments</div>
+            </div>
+
+            <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl">
+              <div className="text-[11px] font-bold text-rose-800 uppercase tracking-wider">{t('failedPayments')}</div>
+              <div className="text-xl font-extrabold text-rose-900 font-mono mt-1">
+                {paymentSummary?.failedPaymentCount ?? 0}
+              </div>
+              <div className="text-[10px] text-rose-600 mt-0.5">Declined or tampered</div>
+            </div>
+
+            <div className="p-4 bg-purple-50 border border-purple-200 rounded-xl">
+              <div className="text-[11px] font-bold text-purple-800 uppercase tracking-wider">{t('refundedAmount')}</div>
+              <div className="text-xl font-extrabold text-purple-900 font-mono mt-1">
+                ₹{(((paymentSummary?.refundedAmountInPaise ?? 0) / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              </div>
+              <div className="text-[10px] text-purple-600 mt-0.5">Completed refunds</div>
+            </div>
+          </div>
+
+          {/* Search & Filter Bar */}
+          <div className="p-4 bg-white rounded-xl border border-gray-200 shadow-xs flex flex-col sm:flex-row gap-3 items-center justify-between">
+            <div className="relative w-full sm:w-80">
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                value={paymentSearch}
+                onChange={(e) => setPaymentSearch(e.target.value)}
+                placeholder="Search by order #, payment ID, order ID..."
+                className="w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <Filter className="w-4 h-4 text-gray-400" />
+              <select
+                value={paymentStatusFilter}
+                onChange={(e) => setPaymentStatusFilter(e.target.value)}
+                className="px-3 py-1.5 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-emerald-500"
+              >
+                <option value="ALL">All Capture States</option>
+                <option value="CAPTURED">Captured</option>
+                <option value="PENDING">Pending</option>
+                <option value="FAILED">Failed</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Transactions List */}
+          {paymentSummary?.payments && paymentSummary.payments.length > 0 ? (
+            <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 uppercase text-[10px] tracking-wider">
+                    <tr>
+                      <th className="p-3">Order Number</th>
+                      <th className="p-3">Gateway Order ID</th>
+                      <th className="p-3">Gateway Payment ID</th>
+                      <th className="p-3">Amount</th>
+                      <th className="p-3">Capture Status</th>
+                      <th className="p-3">Signature</th>
+                      <th className="p-3">Refund Status</th>
+                      <th className="p-3">Date</th>
+                      <th className="p-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {paymentSummary.payments
+                      .filter((p) => {
+                        if (paymentStatusFilter !== 'ALL' && p.gatewayCaptureStatus !== paymentStatusFilter) {
+                          return false;
+                        }
+                        if (paymentSearch.trim()) {
+                          const q = paymentSearch.toLowerCase();
+                          const matchesOrder = p.orderNumber?.toLowerCase().includes(q);
+                          const matchesPayId = p.gatewayPaymentId?.toLowerCase().includes(q);
+                          const matchesOrderId = p.gatewayOrderId?.toLowerCase().includes(q);
+                          return matchesOrder || matchesPayId || matchesOrderId;
+                        }
+                        return true;
+                      })
+                      .map((p) => (
+                        <tr key={p.id} className="hover:bg-gray-50 transition">
+                          <td className="p-3 font-mono font-bold text-gray-900">{p.orderNumber}</td>
+                          <td className="p-3 font-mono text-gray-500">{p.gatewayOrderId}</td>
+                          <td className="p-3 font-mono text-emerald-700 font-semibold">
+                            {p.gatewayPaymentId || <span className="text-gray-400 italic">None</span>}
+                          </td>
+                          <td className="p-3 font-bold text-gray-900 font-mono">
+                            ₹{(p.amountInPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          </td>
+                          <td className="p-3">
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                              p.gatewayCaptureStatus === 'CAPTURED' ? 'bg-emerald-100 text-emerald-800'
+                              : p.gatewayCaptureStatus === 'FAILED' ? 'bg-rose-100 text-rose-800'
+                              : 'bg-amber-100 text-amber-800'
+                            }`}>
+                              {p.gatewayCaptureStatus}
+                            </span>
+                          </td>
+                          <td className="p-3">
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                              p.signatureVerified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : 'bg-gray-100 text-gray-500'
+                            }`}>
+                              {p.signatureVerified ? 'Verified' : 'Pending'}
+                            </span>
+                          </td>
+                          <td className="p-3">
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                              p.refundStatus === 'REFUNDED' ? 'bg-purple-100 text-purple-800'
+                              : p.refundStatus === 'PARTIALLY_REFUNDED' ? 'bg-indigo-100 text-indigo-800'
+                              : 'bg-gray-100 text-gray-500'
+                            }`}>
+                              {p.refundStatus}
+                            </span>
+                          </td>
+                          <td className="p-3 text-gray-500">{new Date(p.createdAt).toLocaleDateString()}</td>
+                          <td className="p-3 text-right">
+                            {p.gatewayCaptureStatus === 'CAPTURED' && p.refundStatus !== 'REFUNDED' && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenRefundModal(p)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded text-xs font-semibold hover:bg-purple-100 transition"
+                              >
+                                <RotateCcw className="w-3 h-3" /> {t('issueRefund')}
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
+            <div className="p-12 bg-white rounded-xl border border-gray-200 text-center text-xs text-gray-500">
+              <CreditCard className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+              No payment transactions recorded yet.
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Review Application Modal */}
       {selectedApp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -834,6 +1079,82 @@ export const AdminMarketplacePage: React.FC = () => {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Admin Payment Refund Modal */}
+      {showRefundModal && selectedPaymentForRefund && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b">
+              <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
+                <RotateCcw className="w-4 h-4 text-purple-600" />
+                {t('issueRefund')}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowRefundModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3 bg-gray-50 rounded-lg text-xs space-y-1">
+              <p>
+                <strong>Order:</strong> {selectedPaymentForRefund.orderNumber}
+              </p>
+              <p>
+                <strong>Payment ID:</strong> {selectedPaymentForRefund.gatewayPaymentId || 'N/A'}
+              </p>
+              <p>
+                <strong>Captured Amount:</strong> ₹{((selectedPaymentForRefund.amountInPaise || 0) / 100).toFixed(2)}
+              </p>
+            </div>
+
+            <form onSubmit={handleConfirmRefund} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-medium text-gray-700 mb-1">{t('refundAmountPaise')}</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  required
+                  value={refundAmountPaise}
+                  onChange={(e) => setRefundAmountPaise(e.target.value)}
+                  className="w-full px-3 py-2 border rounded text-xs focus:ring-1 focus:ring-purple-500 font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block font-medium text-gray-700 mb-1">{t('refundReason')}</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={refundReason}
+                  onChange={(e) => setRefundReason(e.target.value)}
+                  placeholder="e.g. Order cancelled before dispatch, partial crop adjustment..."
+                  className="w-full px-3 py-2 border rounded text-xs focus:ring-1 focus:ring-purple-500"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t">
+                <button
+                  type="button"
+                  onClick={() => setShowRefundModal(false)}
+                  className="px-3 py-1.5 text-gray-600 hover:text-gray-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingRefund}
+                  className="px-4 py-1.5 bg-purple-600 text-white rounded font-semibold hover:bg-purple-700 disabled:opacity-50 transition"
+                >
+                  {submittingRefund ? 'Processing...' : t('confirmRefund')}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

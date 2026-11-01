@@ -79,6 +79,11 @@ public class SandboxRazorpayGatewayProvider implements PaymentGatewayProvider {
     }
 
     @Override
+    public String getKeyId() {
+        return this.keyId;
+    }
+
+    @Override
     public PaymentOrderResult createPaymentOrder(PaymentAttempt attempt) {
         String gatewayOrderId = "order_rzp_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
         log.info("Sandbox Razorpay order created: {} for attempt {}", gatewayOrderId, attempt.getId());
@@ -110,6 +115,34 @@ public class SandboxRazorpayGatewayProvider implements PaymentGatewayProvider {
             );
         } catch (Exception e) {
             log.error("Failed to verify HMAC signature: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    @Override
+    public boolean verifyPaymentSignature(String gatewayOrderId, String gatewayPaymentId, String signature) {
+        if (gatewayOrderId == null || gatewayPaymentId == null || signature == null || signature.isBlank()) {
+            log.warn("Payment signature validation rejected: missing order_id, payment_id, or signature.");
+            return false;
+        }
+        if (keySecret == null || keySecret.isBlank()) {
+            log.error("Payment signature validation failed: no key secret is configured.");
+            return false;
+        }
+        try {
+            String payload = gatewayOrderId + "|" + gatewayPaymentId;
+            Mac sha256Hmac = Mac.getInstance(HMAC_SHA256);
+            SecretKeySpec secretKey = new SecretKeySpec(keySecret.getBytes(StandardCharsets.UTF_8), HMAC_SHA256);
+            sha256Hmac.init(secretKey);
+            byte[] hashBytes = sha256Hmac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
+            String expectedSignature = HexFormat.of().formatHex(hashBytes);
+
+            return MessageDigest.isEqual(
+                    expectedSignature.getBytes(StandardCharsets.UTF_8),
+                    signature.trim().getBytes(StandardCharsets.UTF_8)
+            );
+        } catch (Exception e) {
+            log.error("Failed to verify payment HMAC signature: {}", e.getMessage());
             return false;
         }
     }

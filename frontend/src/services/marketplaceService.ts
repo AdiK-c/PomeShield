@@ -18,6 +18,11 @@ import {
   SellerProfileData,
   SellerDashboardData,
   OrderFulfillmentStatus,
+  PaymentInitiateResponse,
+  PaymentVerifyPayload,
+  PaymentVerifyResponse,
+  PaymentAttemptDTO,
+  AdminPaymentSummary,
 } from '../types/marketplace';
 
 export const marketplaceService = {
@@ -363,6 +368,49 @@ export const marketplaceService = {
     const res = await apiClient.patch<Product>(`/admin/products/${productId}/status`, null, {
       params: { active },
     });
+    return res.data;
+  },
+
+  // 8. Razorpay Payments & Gateway
+  async initiatePayment(orderId: number, paymentMethod: string = 'ONLINE_GATEWAY'): Promise<PaymentInitiateResponse> {
+    const res = await apiClient.post<PaymentInitiateResponse>('/payments/initiate', {
+      orderId,
+      gatewayName: 'RAZORPAY',
+      paymentMethod,
+    });
+    return res.data;
+  },
+
+  async verifyPayment(payload: PaymentVerifyPayload): Promise<PaymentVerifyResponse> {
+    const res = await apiClient.post<PaymentVerifyResponse>('/payments/verify', payload);
+    return res.data;
+  },
+
+  async getMyPayments(): Promise<PaymentAttemptDTO[]> {
+    const res = await apiClient.get<PaymentAttemptDTO[]>('/payments/my-payments');
+    return res.data;
+  },
+
+  async getPaymentById(paymentAttemptId: number): Promise<PaymentAttemptDTO> {
+    const res = await apiClient.get<PaymentAttemptDTO>(`/payments/${paymentAttemptId}`);
+    return res.data;
+  },
+
+  async getPaymentByOrderId(orderId: number): Promise<PaymentAttemptDTO> {
+    const res = await apiClient.get<PaymentAttemptDTO>(`/payments/by-order/${orderId}`);
+    return res.data;
+  },
+
+  async getAdminPaymentSummary(search?: string, status?: string): Promise<AdminPaymentSummary> {
+    const params: Record<string, any> = {};
+    if (search) params.search = search;
+    if (status) params.status = status;
+    const res = await apiClient.get<AdminPaymentSummary>('/admin/payments', { params });
+    return res.data;
+  },
+
+  async initiatePaymentRefund(payload: { paymentAttemptId: number; amountInPaise: number; reason: string }): Promise<any> {
+    const res = await apiClient.post('/payments/refunds', payload);
     return res.data;
   },
 };

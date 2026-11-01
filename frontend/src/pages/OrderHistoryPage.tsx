@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { marketplaceService } from '../services/marketplaceService';
-import { OrderResponse, OrderFulfillmentStatus } from '../types/marketplace';
+import { OrderResponse, OrderFulfillmentStatus, PaymentAttemptDTO } from '../types/marketplace';
+import { loadRazorpayCheckoutScript } from '../utils/razorpay';
 import {
   Package,
   FileText,
@@ -20,6 +21,8 @@ import {
   Search,
   Filter,
   X,
+  CreditCard,
+  ShieldCheck,
 } from 'lucide-react';
 
 export const OrderHistoryPage: React.FC = () => {
@@ -64,7 +67,100 @@ export const OrderHistoryPage: React.FC = () => {
   const [cancelReason, setCancelReason] = useState<string>('');
   const [cancellingOrder, setCancellingOrder] = useState<boolean>(false);
 
+  // Phase 5 Razorpay Payment state
+  const [payingOrder, setPayingOrder] = useState<boolean>(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [paymentSuccessData, setPaymentSuccessData] = useState<{
+    orderNumber: string;
+    paymentId: string;
+    amountInPaise: number;
+  } | null>(null);
+
+  // Payment history modal state
+  const [showPaymentHistoryModal, setShowPaymentHistoryModal] = useState<boolean>(false);
+  const [orderPaymentHistory, setOrderPaymentHistory] = useState<PaymentAttemptDTO | null>(null);
+  const [loadingPaymentHistory, setLoadingPaymentHistory] = useState<boolean>(false);
+
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  const handlePayOnline = async (order: OrderResponse) => {
+    setPayingOrder(true);
+    setPaymentError(null);
+    try {
+      const orderId = order.id || order.orderId;
+      const initResp = await marketplaceService.initiatePayment(orderId, 'ONLINE_GATEWAY');
+
+      await loadRazorpayCheckoutScript();
+
+      if (typeof window !== 'undefined' && (window as any).Razorpay) {
+        const RazorpayClass = (window as any).Razorpay;
+        const options = {
+          key: initResp.keyId,
+          amount: initResp.amountInPaise,
+          currency: initResp.currency || 'INR',
+          name: 'PomeShield',
+          description: `Order #${initResp.orderNumber}`,
+          order_id: initResp.gatewayOrderId,
+          prefill: {
+            name: user?.fullName || '',
+            contact: user?.phoneNumber || '',
+          },
+          theme: {
+            color: '#059669',
+          },
+          handler: async (resp: any) => {
+            try {
+              const verifyRes = await marketplaceService.verifyPayment({
+                paymentAttemptId: initResp.paymentAttemptId,
+                orderId: initResp.orderId,
+                razorpayOrderId: resp.razorpay_order_id,
+                razorpayPaymentId: resp.razorpay_payment_id,
+                razorpaySignature: resp.razorpay_signature,
+              });
+              if (verifyRes.success) {
+                setPaymentSuccessData({
+                  orderNumber: verifyRes.orderNumber,
+                  paymentId: verifyRes.gatewayPaymentId,
+                  amountInPaise: verifyRes.amountInPaise,
+                });
+                fetchOrders();
+              }
+            } catch (err: any) {
+              setPaymentError(err.response?.data?.message || err.message || 'Payment verification failed');
+            } finally {
+              setPayingOrder(false);
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              setPayingOrder(false);
+            },
+          },
+        };
+        const rzp = new RazorpayClass(options);
+        rzp.open();
+      } else {
+        setPaymentError('Razorpay Checkout SDK is not available in offline mode.');
+        setPayingOrder(false);
+      }
+    } catch (err: any) {
+      setPaymentError(err.response?.data?.message || err.message || 'Failed to initiate online payment.');
+      setPayingOrder(false);
+    }
+  };
+
+  const handleViewPaymentHistory = async (orderId: number) => {
+    setLoadingPaymentHistory(true);
+    setShowPaymentHistoryModal(true);
+    try {
+      const attempt = await marketplaceService.getPaymentByOrderId(orderId);
+      setOrderPaymentHistory(attempt);
+    } catch (e) {
+      setOrderPaymentHistory(null);
+    } finally {
+      setLoadingPaymentHistory(false);
+    }
+  };
 
   const handleCancelOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -477,6 +573,26 @@ export const OrderHistoryPage: React.FC = () => {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {(selectedOrder.paymentStatus === 'PENDING' || selectedOrder.paymentStatus === 'FAILED') &&
+                      selectedOrder.fulfillmentStatus !== 'CANCELLED' && (
+                        <button
+                          type="button"
+                          disabled={payingOrder}
+                          onClick={() => handlePayOnline(selectedOrder)}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 shadow-sm transition disabled:opacity-50"
+                        >
+                          <CreditCard className="w-3.5 h-3.5" />
+                          {payingOrder ? t('initiatingPayment') : t('payWithRazorpay')}
+                        </button>
+                      )}
+                    <button
+                      type="button"
+                      onClick={() => handleViewPaymentHistory(selectedOrder.id || selectedOrder.orderId)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-semibold hover:bg-indigo-100 transition"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      {t('paymentHistory')}
+                    </button>
                     {canCancel(selectedOrder) && (
                       <button
                         type="button"
@@ -490,13 +606,26 @@ export const OrderHistoryPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleDownloadInvoice(selectedOrder)}
-                      className="inline-flex items-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 shadow-sm transition"
+                      className="inline-flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-200 shadow-xs transition"
                     >
                       <Download className="w-3.5 h-3.5" />
                       Download Tax Invoice (PDF)
                     </button>
                   </div>
                 </div>
+
+                {/* Payment Alert if Error */}
+                {paymentError && (
+                  <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg text-xs flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                      <span>{paymentError}</span>
+                    </div>
+                    <button type="button" onClick={() => setPaymentError(null)} className="text-rose-500 hover:text-rose-700">
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
 
                 {/* Cancellation Reason Alert if Cancelled */}
                 {selectedOrder.cancellationReason && (
@@ -1026,6 +1155,129 @@ export const OrderHistoryPage: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Payment Success Modal */}
+      {paymentSuccessData && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-xl">
+            <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
+              <CheckCircle className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-gray-900">{t('paymentSuccessTitle')}</h3>
+            <p className="text-xs text-gray-600">{t('paymentSuccessMsg')}</p>
+            <div className="bg-gray-50 p-4 rounded-xl text-xs space-y-2 text-left">
+              <div className="flex justify-between">
+                <span className="text-gray-500">Order:</span>
+                <span className="font-mono font-bold text-gray-900">{paymentSuccessData.orderNumber}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">{t('gatewayPaymentId')}:</span>
+                <span className="font-mono font-semibold text-emerald-700">{paymentSuccessData.paymentId}</span>
+              </div>
+              <div className="flex justify-between border-t pt-2">
+                <span className="text-gray-500">Amount Paid:</span>
+                <span className="font-bold text-gray-900">
+                  ₹{(paymentSuccessData.amountInPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPaymentSuccessData(null)}
+              className="w-full py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Payment History Modal */}
+      {showPaymentHistoryModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between pb-3 border-b">
+              <h3 className="font-bold text-gray-900 text-sm flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                {t('paymentHistory')}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowPaymentHistoryModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {loadingPaymentHistory ? (
+              <div className="p-8 text-center text-gray-500 text-xs">
+                <RefreshCw className="w-6 h-6 mx-auto animate-spin text-emerald-600 mb-2" />
+                Loading payment records...
+              </div>
+            ) : orderPaymentHistory ? (
+              <div className="space-y-3 text-xs">
+                <div className="p-3 bg-gray-50 rounded-lg space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Gateway:</span>
+                    <span className="font-semibold">{orderPaymentHistory.gatewayName}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">{t('gatewayOrderId')}:</span>
+                    <span className="font-mono text-gray-700">{orderPaymentHistory.gatewayOrderId}</span>
+                  </div>
+                  {orderPaymentHistory.gatewayPaymentId && (
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">{t('gatewayPaymentId')}:</span>
+                      <span className="font-mono text-emerald-700 font-semibold">{orderPaymentHistory.gatewayPaymentId}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Capture Status:</span>
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      orderPaymentHistory.gatewayCaptureStatus === 'CAPTURED' ? 'bg-emerald-100 text-emerald-800'
+                      : orderPaymentHistory.gatewayCaptureStatus === 'FAILED' ? 'bg-rose-100 text-rose-800'
+                      : 'bg-amber-100 text-amber-800'
+                    }`}>
+                      {orderPaymentHistory.gatewayCaptureStatus}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">{t('signatureVerified')}:</span>
+                    <span className="font-semibold text-emerald-700">
+                      {orderPaymentHistory.signatureVerified ? 'Verified' : 'Pending / Not Verified'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Amount:</span>
+                    <span className="font-bold text-gray-900">
+                      ₹{(orderPaymentHistory.amountInPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-t pt-2 text-[11px] text-gray-400">
+                    <span>Date:</span>
+                    <span>{new Date(orderPaymentHistory.createdAt).toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="p-6 text-center text-gray-500 text-xs">
+                No online payment attempts found for this order.
+              </div>
+            )}
+
+            <div className="flex justify-end pt-2 border-t">
+              <button
+                type="button"
+                onClick={() => setShowPaymentHistoryModal(false)}
+                className="px-4 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded text-xs font-semibold"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -381,3 +381,61 @@ export interface SellerDashboardData {
   totalRevenueInPaise: number;
   recentOrders: OrderResponse[];
 }
+
+export interface PaymentInitiateResponse {
+  paymentAttemptId: number;
+  orderId: number;
+  orderNumber: string;
+  gatewayName: string;
+  gatewayOrderId: string;
+  amountInPaise: number;
+  currency: string;
+  keyId: string;
+}
+
+export interface PaymentVerifyPayload {
+  paymentAttemptId: number;
+  orderId?: number;
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  razorpaySignature: string;
+}
+
+export interface PaymentVerifyResponse {
+  success: boolean;
+  paymentAttemptId: number;
+  orderId: number;
+  orderNumber: string;
+  paymentStatus: OrderPaymentStatus;
+  gatewayPaymentId: string;
+  amountInPaise: number;
+  currency: string;
+  message: string;
+}
+
+export interface PaymentAttemptDTO {
+  id: number;
+  orderId: number;
+  orderNumber: string;
+  amountInPaise: number;
+  currency: string;
+  paymentMethod: string;
+  gatewayName: string;
+  gatewayOrderId: string;
+  gatewayPaymentId?: string;
+  gatewayCaptureStatus: string;
+  refundStatus: string;
+  signatureVerified: boolean;
+  failureReason?: string;
+  createdAt: string;
+  verifiedAt?: string;
+}
+
+export interface AdminPaymentSummary {
+  totalCapturedAmountInPaise: number;
+  pendingPaymentAmountInPaise: number;
+  failedPaymentCount: number;
+  successfulPaymentCount: number;
+  refundedAmountInPaise: number;
+  payments: PaymentAttemptDTO[];
+}

@@ -61,6 +61,13 @@ vi.mock('../services/marketplaceService', () => ({
     toggleProductStatus: vi.fn(),
     cancelOrder: vi.fn(),
     getSellerDashboard: vi.fn(),
+    initiatePayment: vi.fn(),
+    verifyPayment: vi.fn(),
+    getMyPayments: vi.fn(),
+    getPaymentById: vi.fn(),
+    getPaymentByOrderId: vi.fn(),
+    getAdminPaymentSummary: vi.fn(),
+    initiatePaymentRefund: vi.fn(),
   },
 }));
 
@@ -81,6 +88,15 @@ describe('Marketplace Frontend Workflows', () => {
     vi.mocked(marketplaceService.getSellerInventory).mockResolvedValue([]);
     vi.mocked(marketplaceService.getSellerMatchedRequests).mockResolvedValue([]);
     vi.mocked(marketplaceService.getSellerQuotations).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getAdminPaymentSummary).mockResolvedValue({
+      totalCapturedAmountInPaise: 2500000,
+      pendingPaymentAmountInPaise: 500000,
+      failedPaymentCount: 1,
+      successfulPaymentCount: 15,
+      refundedAmountInPaise: 100000,
+      payments: [],
+    });
+    vi.mocked(marketplaceService.getMyPayments).mockResolvedValue([]);
     vi.mocked(marketplaceService.getSellerDashboard).mockResolvedValue({
       sellerId: 1,
       businessName: 'Agro Store',
@@ -527,6 +543,200 @@ describe('Marketplace Frontend Workflows', () => {
 
     await waitFor(() => {
       expect(marketplaceService.toggleProductStatus).toHaveBeenCalledWith(301, false);
+    });
+  });
+
+  it('supports online Razorpay payment workflow and signature verification in OrderHistoryPage', async () => {
+    vi.mocked(marketplaceService.getFarmerOrders).mockResolvedValue([
+      {
+        id: 501,
+        orderId: 501,
+        orderNumber: 'ORD-20261101-5501',
+        quotationId: 70,
+        acceptedRevisionNumber: 1,
+        totalAmountInPaise: 250000,
+        paidAmountInPaise: 0,
+        currency: 'INR',
+        paymentStatus: 'PENDING',
+        fulfillmentStatus: 'CREATED',
+        createdAt: '2026-11-01T14:00:00Z',
+        items: [],
+      },
+    ]);
+    vi.mocked(marketplaceService.initiatePayment).mockResolvedValue({
+      paymentAttemptId: 88,
+      orderId: 501,
+      orderNumber: 'ORD-20261101-5501',
+      gatewayName: 'RAZORPAY',
+      gatewayOrderId: 'order_rzp_test_5501',
+      amountInPaise: 250000,
+      currency: 'INR',
+      keyId: 'rzp_test_mock',
+    });
+    vi.mocked(marketplaceService.verifyPayment).mockResolvedValue({
+      success: true,
+      paymentAttemptId: 88,
+      orderId: 501,
+      orderNumber: 'ORD-20261101-5501',
+      paymentStatus: 'PAID',
+      gatewayPaymentId: 'pay_rzp_mock_5501',
+      amountInPaise: 250000,
+      currency: 'INR',
+      message: 'Payment verified and confirmed',
+    });
+
+    // Mock window.Razorpay
+    (window as any).Razorpay = function (options: any) {
+      this.open = () => {
+        options.handler({
+          razorpay_order_id: 'order_rzp_test_5501',
+          razorpay_payment_id: 'pay_rzp_mock_5501',
+          razorpay_signature: 'sig_valid_hex',
+        });
+      };
+    };
+
+    renderWithProviders(<OrderHistoryPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('ORD-20261101-5501')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText('ORD-20261101-5501'));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Pay with Razorpay/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText(/Pay with Razorpay/i));
+
+    await waitFor(() => {
+      expect(marketplaceService.initiatePayment).toHaveBeenCalledWith(501, 'ONLINE_GATEWAY');
+      expect(marketplaceService.verifyPayment).toHaveBeenCalledWith({
+        paymentAttemptId: 88,
+        orderId: 501,
+        razorpayOrderId: 'order_rzp_test_5501',
+        razorpayPaymentId: 'pay_rzp_mock_5501',
+        razorpaySignature: 'sig_valid_hex',
+      });
+      expect(screen.getByText(/Payment Verified & Confirmed/i)).toBeInTheDocument();
+    });
+  });
+
+  it('displays payment history records for orders in OrderHistoryPage', async () => {
+    vi.mocked(marketplaceService.getFarmerOrders).mockResolvedValue([
+      {
+        id: 502,
+        orderId: 502,
+        orderNumber: 'ORD-20261101-5502',
+        quotationId: 71,
+        acceptedRevisionNumber: 1,
+        totalAmountInPaise: 300000,
+        paidAmountInPaise: 300000,
+        currency: 'INR',
+        paymentStatus: 'PAID',
+        fulfillmentStatus: 'CONFIRMED',
+        createdAt: '2026-11-01T15:00:00Z',
+        items: [],
+      },
+    ]);
+    vi.mocked(marketplaceService.getPaymentByOrderId).mockResolvedValue({
+      id: 99,
+      orderId: 502,
+      orderNumber: 'ORD-20261101-5502',
+      amountInPaise: 300000,
+      currency: 'INR',
+      paymentMethod: 'ONLINE_GATEWAY',
+      gatewayName: 'RAZORPAY',
+      gatewayOrderId: 'order_rzp_5502',
+      gatewayPaymentId: 'pay_rzp_5502_confirmed',
+      gatewayCaptureStatus: 'CAPTURED',
+      refundStatus: 'NONE',
+      signatureVerified: true,
+      createdAt: '2026-11-01T15:05:00Z',
+      verifiedAt: '2026-11-01T15:05:05Z',
+    });
+
+    renderWithProviders(<OrderHistoryPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('ORD-20261101-5502')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText('ORD-20261101-5502'));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Payment History/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText(/Payment History/i));
+
+    await waitFor(() => {
+      expect(marketplaceService.getPaymentByOrderId).toHaveBeenCalledWith(502);
+      expect(screen.getByText('order_rzp_5502')).toBeInTheDocument();
+      expect(screen.getByText('pay_rzp_5502_confirmed')).toBeInTheDocument();
+    });
+  });
+
+  it('renders admin payment metrics, transactions list, and refund modal in AdminMarketplacePage', async () => {
+    vi.mocked(marketplaceService.getAdminSellerApplications).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getAdminSellers).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getAdminOrders).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getAdminProducts).mockResolvedValue([]);
+    vi.mocked(marketplaceService.getAdminPaymentSummary).mockResolvedValue({
+      totalCapturedAmountInPaise: 15000000,
+      pendingPaymentAmountInPaise: 2000000,
+      failedPaymentCount: 2,
+      successfulPaymentCount: 45,
+      refundedAmountInPaise: 500000,
+      payments: [
+        {
+          id: 101,
+          orderId: 701,
+          orderNumber: 'ORD-20261101-7001',
+          amountInPaise: 500000,
+          currency: 'INR',
+          paymentMethod: 'ONLINE_GATEWAY',
+          gatewayName: 'RAZORPAY',
+          gatewayOrderId: 'order_rzp_7001',
+          gatewayPaymentId: 'pay_rzp_7001',
+          gatewayCaptureStatus: 'CAPTURED',
+          refundStatus: 'NONE',
+          signatureVerified: true,
+          createdAt: '2026-11-01T16:00:00Z',
+        },
+      ],
+    });
+    vi.mocked(marketplaceService.initiatePaymentRefund).mockResolvedValue({ success: true });
+
+    renderWithProviders(<AdminMarketplacePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Payments & Gateway/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText(/Payments & Gateway/i));
+
+    await waitFor(() => {
+      expect(screen.getByText('ORD-20261101-7001')).toBeInTheDocument();
+      expect(screen.getByText('pay_rzp_7001')).toBeInTheDocument();
+      expect(screen.getByText(/Issue Refund/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText(/Issue Refund/i));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Confirm Refund/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText(/Confirm Refund/i));
+
+    await waitFor(() => {
+      expect(marketplaceService.initiatePaymentRefund).toHaveBeenCalledWith({
+        paymentAttemptId: 101,
+        amountInPaise: 500000,
+        reason: 'Administrative refund requested',
+      });
     });
   });
 });

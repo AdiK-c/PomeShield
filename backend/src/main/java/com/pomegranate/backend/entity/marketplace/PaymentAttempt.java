@@ -62,6 +62,15 @@ public class PaymentAttempt {
     @Column(name = "failure_reason")
     private String failureReason;
 
+    @Column(name = "signature_verified", nullable = false)
+    private boolean signatureVerified = false;
+
+    @Column(name = "gateway_signature", length = 256)
+    private String gatewaySignature;
+
+    @Column(name = "verified_at")
+    private Instant verifiedAt;
+
     @Column(name = "reconciled_at")
     private Instant reconciledAt;
 
@@ -123,6 +132,15 @@ public class PaymentAttempt {
 
     public String getFailureReason() { return failureReason; }
     public void setFailureReason(String failureReason) { this.failureReason = failureReason; }
+
+    public boolean isSignatureVerified() { return signatureVerified; }
+    public void setSignatureVerified(boolean signatureVerified) { this.signatureVerified = signatureVerified; }
+
+    public String getGatewaySignature() { return gatewaySignature; }
+    public void setGatewaySignature(String gatewaySignature) { this.gatewaySignature = gatewaySignature; }
+
+    public Instant getVerifiedAt() { return verifiedAt; }
+    public void setVerifiedAt(Instant verifiedAt) { this.verifiedAt = verifiedAt; }
 
     public Instant getReconciledAt() { return reconciledAt; }
     public void setReconciledAt(Instant reconciledAt) { this.reconciledAt = reconciledAt; }
