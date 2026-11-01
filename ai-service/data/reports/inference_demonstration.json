@@ -1,0 +1,185 @@
+[
+  {
+    "scenario": "High-Confidence Agreement",
+    "result": {
+      "decision_status": "PREDICTION_ACCEPTED",
+      "accepted": true,
+      "models_agreed": true,
+      "final_class": "cercospora",
+      "xgb_prediction": "cercospora",
+      "xgb_confidence": 0.7889,
+      "xgb_entropy_bits": 1.1652,
+      "ridge_prediction": "cercospora",
+      "ridge_top_score": 0.0853,
+      "ridge_margin_gap": 0.595,
+      "rejection_reasons": [],
+      "thresholds_applied": {
+        "policy_name": "PROVISIONAL_CONSERVATIVE_V1",
+        "min_xgb_confidence": 0.7,
+        "max_entropy_bits": 1.5,
+        "min_ridge_margin_gap": 0.1,
+        "require_agreement": true,
+        "policy_status": "PROVISIONAL"
+      },
+      "safety_advisory_warning": "SAFETY MANDATE: Model predictions provide computer vision assistance and do NOT constitute an automatic chemical or pesticide prescription. Always consult an authorized ICAR-NRCP or state agricultural officer before applying chemical treatments.",
+      "diagnostics": {
+        "xgb_probabilities_by_class": {
+          "alternaria": 0.0548,
+          "anthracnose": 0.0499,
+          "bacterial_blight": 0.0498,
+          "cercospora": 0.7889,
+          "healthy": 0.0566
+        },
+        "ridge_decision_scores_by_class": {
+          "alternaria": -1.0202,
+          "anthracnose": -0.5097,
+          "bacterial_blight": -0.9068,
+          "cercospora": 0.0853,
+          "healthy": -0.6486
+        },
+        "ridge_heuristic_scores_by_class": {
+          "alternaria": 0.159,
+          "anthracnose": 0.2052,
+          "bacterial_blight": 0.1682,
+          "cercospora": 0.2763,
+          "healthy": 0.1914
+        },
+        "ridge_heuristic_note": "Uncalibrated temperature-scaled softmax (T=2.0); NOT a true probability."
+      }
+    }
+  },
+  {
+    "scenario": "Marginal-Confidence (Below Threshold)",
+    "result": {
+      "decision_status": "REVIEW_REQUIRED",
+      "accepted": false,
+      "models_agreed": true,
+      "final_class": null,
+      "xgb_prediction": "alternaria",
+      "xgb_confidence": 0.6836,
+      "xgb_entropy_bits": 1.5329,
+      "ridge_prediction": "alternaria",
+      "ridge_top_score": 0.0779,
+      "ridge_margin_gap": 0.4627,
+      "rejection_reasons": [
+        "Low XGBoost Confidence: Top probability 0.684 is below provisional threshold 0.700.",
+        "High Predictive Entropy: Shannon entropy 1.533 bits exceeds provisional bound 1.500 bits."
+      ],
+      "thresholds_applied": {
+        "policy_name": "PROVISIONAL_CONSERVATIVE_V1",
+        "min_xgb_confidence": 0.7,
+        "max_entropy_bits": 1.5,
+        "min_ridge_margin_gap": 0.1,
+        "require_agreement": true,
+        "policy_status": "PROVISIONAL"
+      },
+      "safety_advisory_warning": "SAFETY MANDATE: Model predictions provide computer vision assistance and do NOT constitute an automatic chemical or pesticide prescription. Always consult an authorized ICAR-NRCP or state agricultural officer before applying chemical treatments.",
+      "diagnostics": {
+        "xgb_probabilities_by_class": {
+          "alternaria": 0.6836,
+          "anthracnose": 0.0833,
+          "bacterial_blight": 0.0776,
+          "cercospora": 0.0777,
+          "healthy": 0.0778
+        },
+        "ridge_decision_scores_by_class": {
+          "alternaria": 0.0779,
+          "anthracnose": -0.7084,
+          "bacterial_blight": -0.3849,
+          "cercospora": -1.0755,
+          "healthy": -0.9091
+        },
+        "ridge_heuristic_scores_by_class": {
+          "alternaria": 0.2747,
+          "anthracnose": 0.1854,
+          "bacterial_blight": 0.2179,
+          "cercospora": 0.1543,
+          "healthy": 0.1677
+        },
+        "ridge_heuristic_note": "Uncalibrated temperature-scaled softmax (T=2.0); NOT a true probability."
+      }
+    }
+  },
+  {
+    "scenario": "Model Disagreement",
+    "result": {
+      "decision_status": "REVIEW_REQUIRED",
+      "accepted": false,
+      "models_agreed": false,
+      "final_class": null,
+      "xgb_prediction": "cercospora",
+      "xgb_confidence": 0.6537,
+      "xgb_entropy_bits": 1.6195,
+      "ridge_prediction": "anthracnose",
+      "ridge_top_score": -0.1706,
+      "ridge_margin_gap": 0.0363,
+      "rejection_reasons": [
+        "Model Disagreement: XGBoost predicted 'cercospora' but Ridge predicted 'anthracnose'.",
+        "Low XGBoost Confidence: Top probability 0.654 is below provisional threshold 0.700.",
+        "High Predictive Entropy: Shannon entropy 1.619 bits exceeds provisional bound 1.500 bits.",
+        "Narrow Ridge Margin Gap: Top margin gap 0.036 is below provisional threshold 0.100."
+      ],
+      "thresholds_applied": {
+        "policy_name": "PROVISIONAL_CONSERVATIVE_V1",
+        "min_xgb_confidence": 0.7,
+        "max_entropy_bits": 1.5,
+        "min_ridge_margin_gap": 0.1,
+        "require_agreement": true,
+        "policy_status": "PROVISIONAL"
+      },
+      "safety_advisory_warning": "SAFETY MANDATE: Model predictions provide computer vision assistance and do NOT constitute an automatic chemical or pesticide prescription. Always consult an authorized ICAR-NRCP or state agricultural officer before applying chemical treatments.",
+      "diagnostics": {
+        "xgb_probabilities_by_class": {
+          "alternaria": 0.1043,
+          "anthracnose": 0.0781,
+          "bacterial_blight": 0.0855,
+          "cercospora": 0.6537,
+          "healthy": 0.0783
+        },
+        "ridge_decision_scores_by_class": {
+          "alternaria": -0.4062,
+          "anthracnose": -0.1706,
+          "bacterial_blight": -1.0201,
+          "cercospora": -0.2069,
+          "healthy": -1.1963
+        },
+        "ridge_heuristic_scores_by_class": {
+          "alternaria": 0.2156,
+          "anthracnose": 0.2425,
+          "bacterial_blight": 0.1586,
+          "cercospora": 0.2381,
+          "healthy": 0.1452
+        },
+        "ridge_heuristic_note": "Uncalibrated temperature-scaled softmax (T=2.0); NOT a true probability."
+      }
+    }
+  },
+  {
+    "scenario": "Invalid Input Guard",
+    "result": {
+      "decision_status": "INVALID_INPUT",
+      "accepted": false,
+      "models_agreed": false,
+      "final_class": null,
+      "xgb_prediction": null,
+      "xgb_confidence": null,
+      "xgb_entropy_bits": null,
+      "ridge_prediction": null,
+      "ridge_top_score": null,
+      "ridge_margin_gap": null,
+      "rejection_reasons": [
+        "Input validation failed: Image is completely uniform/blank (standard deviation < 1.0)"
+      ],
+      "thresholds_applied": {
+        "policy_name": "PROVISIONAL_CONSERVATIVE_V1",
+        "min_xgb_confidence": 0.7,
+        "max_entropy_bits": 1.5,
+        "min_ridge_margin_gap": 0.1,
+        "require_agreement": true,
+        "policy_status": "PROVISIONAL"
+      },
+      "safety_advisory_warning": "SAFETY MANDATE: Model predictions provide computer vision assistance and do NOT constitute an automatic chemical or pesticide prescription. Always consult an authorized ICAR-NRCP or state agricultural officer before applying chemical treatments.",
+      "diagnostics": {}
+    }
+  }
+]

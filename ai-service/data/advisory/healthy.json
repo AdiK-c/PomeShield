@@ -1,0 +1,43 @@
+{
+  "disease_id": "healthy",
+  "aliases": ["healthy", "clean", "normal"],
+  "organ_type": "ALL",
+  "causal_organism": "None (Clean Crop)",
+  "common_name": {
+    "en": "Healthy Pomegranate Crop",
+    "mr": "निरोगी डाळिंब पीक"
+  },
+  "symptoms": {
+    "en": "Vibrant, glossy green foliage without necrotic spots, chlorotic yellowing, or water-soaked halos. Smooth, uniformly pigmented fruit rind free from sunken necrosis, cracks, or discoloration.",
+    "mr": "पाने चमकदार हिरवी, डागविरहित आणि निरोगी आहेत. फळांची साल गुळगुळीत आणि भेगा किंवा काळ्या डागांशिवाय स्वच्छ आहे."
+  },
+  "conditions_favoring": {
+    "en": "Well-drained soil, balanced N-P-K-micronutrient fertigation, adequate aeration, and clean drip irrigation practices maintain optimal plant vitality and natural defense mechanisms.",
+    "mr": "उत्तम निचरा असलेली जमीन, संतुलित खत व्यवस्थापन, सूर्यप्रकाश आणि स्वच्छ ठिबक सिंचन झाडांची रोगप्रतिकारशक्ती टिकवून ठेवते."
+  },
+  "preventive_measures": {
+    "en": "Continue regular micronutrient fertigation (Boron, Zinc, Calcium). Conduct periodic orchard scouting for early signs of insect pests or foliar spots.",
+    "mr": "सूक्ष्म अन्नद्रव्यांचा (बोरॉन, झिंक, कॅल्शियम) ठिबकद्वारे नियमित पुरवठा चालू ठेवा. रोगांची प्राथमिक लक्षणे तपासण्यासाठी नियमित पाहणी करा."
+  },
+  "cultural_practices": {
+    "en": "Maintain sanitation in tree basins. Follow seasonal canopy training guidelines according to the selected Bahar schedule (Mrig, Hasta, or Ambe).",
+    "mr": "झाडांची आळी तणमुक्त ठेवा. धरलेल्या बहाराच्या (मृग, हस्त किंवा आंबे) नियोजनानुसार योग्य छाटणी व स्वच्छता ठेवा."
+  },
+  "monitoring_guidance": {
+    "en": "Continue routine bi-weekly field scouting to ensure any early disease signs are identified before establishment.",
+    "mr": "पिकाची स्थिती उत्तम राहण्यासाठी दर १५ दिवसांनी नियमित पाहणी चालू ठेवा."
+  },
+  "when_to_consult_expert": {
+    "en": "Consult an agronomist periodically for routine Bahar planning and seasonal nutrition scheduling.",
+    "mr": "ऋतूनुसार खत व्यवस्थापन आणि बहार नियोजनासाठी तज्ज्ञांचा सल्ला घेऊ शकता."
+  },
+  "source": {
+    "title": "Package of Practices for Commercial Pomegranate Cultivation",
+    "organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-06-01",
+    "access_date": "2026-10-27"
+  },
+  "review_status": "verified",
+  "last_reviewed_date": "2026-06-01"
+}

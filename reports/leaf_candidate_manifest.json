@@ -1,0 +1,147 @@
+{
+  "candidate_track": "leaf_health_and_pest_assessment",
+  "training_timestamp": "2026-10-29T10:16:22Z",
+  "random_seed": 42,
+  "input_resolution": [
+    224,
+    224,
+    3
+  ],
+  "feature_extractor": {
+    "backbone": "MobileNetV2",
+    "weights": "imagenet",
+    "pooling": "avg",
+    "output_dimension": 1280
+  },
+  "dataset_split": {
+    "train_count": 825,
+    "val_count": 177,
+    "test_count": 176,
+    "total_count": 1178
+  },
+  "artifacts": {
+    "ridge_pipeline": {
+      "file": "leaf_ridge_pipeline.joblib",
+      "sha256": "29b9bb725a9880f58e70c93647339b109274dec5269f6aff472cc6ea26f37cf6",
+      "size_bytes": 47549,
+      "hyperparameters": {
+        "alpha": 25.0,
+        "class_weight": null
+      },
+      "test_metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "healthy_leaf": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "support": 62
+          },
+          "aphid_infestation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "support": 27
+          },
+          "leaf_cutting_bee_damage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "support": 87
+          }
+        },
+        "confusion_matrix": [
+          [
+            62,
+            0,
+            0
+          ],
+          [
+            0,
+            27,
+            0
+          ],
+          [
+            0,
+            0,
+            87
+          ]
+        ],
+        "latency_ms": 0.24210500298067927,
+        "model_size_mb": 0.04534626007080078
+      }
+    },
+    "xgb_model": {
+      "file": "leaf_xgb_model.joblib",
+      "sha256": "c346e8b168e6e527311ebf76f352dedad1cd1c87562daef479d4c77690ef59b3",
+      "size_bytes": 211369,
+      "hyperparameters": {
+        "max_depth": 3,
+        "learning_rate": 0.08,
+        "n_estimators": 60,
+        "subsample": 0.85,
+        "colsample_bytree": 0.85
+      },
+      "test_metrics": {
+        "accuracy": 0.9886363636363636,
+        "balanced_accuracy": 0.9753086419753086,
+        "macro_precision": 0.9895833333333334,
+        "macro_recall": 0.9753086419753086,
+        "macro_f1": 0.981888481888482,
+        "per_class": {
+          "healthy_leaf": {
+            "precision": 0.96875,
+            "recall": 1.0,
+            "f1_score": 0.9841269841269841,
+            "support": 62
+          },
+          "aphid_infestation": {
+            "precision": 1.0,
+            "recall": 0.9259259259259259,
+            "f1_score": 0.9615384615384616,
+            "support": 27
+          },
+          "leaf_cutting_bee_damage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "support": 87
+          }
+        },
+        "confusion_matrix": [
+          [
+            62,
+            0,
+            0
+          ],
+          [
+            2,
+            25,
+            0
+          ],
+          [
+            0,
+            0,
+            87
+          ]
+        ],
+        "latency_ms": 0.29021900380030274,
+        "model_size_mb": 0.20157718658447266
+      }
+    },
+    "label_encoder": {
+      "file": "leaf_label_encoder.json",
+      "sha256": "0e2eccfa071287d6c76baad934bd134f904d3af7a6b2f595e6956db6a4033024",
+      "classes": [
+        "healthy_leaf",
+        "aphid_infestation",
+        "leaf_cutting_bee_damage"
+      ]
+    }
+  },
+  "status": "CANDIDATE_EVALUATED_NOT_DEPLOYED"
+}

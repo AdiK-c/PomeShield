@@ -1,0 +1,103 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment
+.env
+venv/
+env/
+ENV/
+
+# Large Dataset Archives (store downloads locally, do not commit 4GB+ archives)
+ai-service/data/downloads/*.rar
+ai-service/data/downloads/*.zip
+ai-service/data/downloads/extracted_temp/
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Build artifacts
+backend/target/
+frontend/dist/
+frontend/node_modules/
+
+# SSL / TLS Certificates and Private Keys (Never commit secrets)
+certs/
+certs_test_isolated/
+*.pem
+*.key
+*.crt
+
+# Root and nested Node dependencies
+node_modules/
+**/node_modules/
+
+# Database backups
+backups/
+*.dump
+*.backup
+*.bak
+
+# Local application storage and uploads
+storage/
+uploads/
+
+# Environment files
+.env.*
+!.env.example
+!.env.template
+
+# Python virtual environments and caches
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+
+# PomeShield training datasets - retain locally, do not publish raw images
+/data/leaf_dataset/
+/ai-service/data/raw/
+/ai-service/data/processed/
+/ai-service/data/downloads/
+
+# Local ML feature caches and generated dataset manifests
+/ai-service/data/features/
+/ai-service/data/manifests/
+/ai-service/data/multi_dataset_audit/
+/ai-service/data/*features*.npz
+
+# Root-level dataset manifests containing local paths
+/combined_image_manifest.csv
+/unique_image_manifest.csv
+/train_manifest.csv
+/test_manifest.csv
+/validation_manifest.csv
+/split_summary.csv
+
+# Generated dataset manifest and prediction files
+/reports/*manifest*.csv
+/reports/*predictions*.csv
+
+# Generated leaf model feature cache
+/ai-service/models/leaf/candidate/features/

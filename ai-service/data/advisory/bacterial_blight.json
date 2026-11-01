@@ -1,0 +1,43 @@
+{
+  "disease_id": "bacterial_blight",
+  "aliases": ["bacterial_blight", "oily_spot", "telya"],
+  "organ_type": "ALL",
+  "causal_organism": "Xanthomonas axonopodis pv. punicae",
+  "common_name": {
+    "en": "Bacterial Blight / Oily Spot (Telya)",
+    "mr": "बॅक्टेरियल ब्लाइट / तेल्या रोग"
+  },
+  "symptoms": {
+    "en": "Small, water-soaked, dark brown to black circular or angular spots with oily sheen on leaves; spots often surrounded by a chlorotic yellow halo. On developing fruits, characteristic dark brown 'L' or 'Y' shaped crack-like lesions appear with necrotic depression, leading to aril decay.",
+    "mr": "पानांवर लहान, पाणावलेले, गडद तपकिरी ते काळे तेलकट ठिपके दिसतात; ठिपक्यांभोवती पिवळी कडा असते. फळांवर वैशिष्ट्यपूर्ण 'L' किंवा 'Y' आकाराच्या भेगा पडतात आणि काळे खोलगट डाग तयार होतात, ज्यामुळे आतील दाणे सडतात."
+  },
+  "conditions_favoring": {
+    "en": "Intermittent rainfall, high ambient humidity (>80% RH), temperatures between 28°C and 35°C, and warm cloudy weather accelerate bacterial proliferation and splash dispersal.",
+    "mr": "सततचा पाऊस, हवेतील जास्त आर्द्रता (>८०%), २८° ते ३५° से. दरम्यान तापमान, आणि ढगाळ हवामान जिवाणूंची वाढ व प्रसार वेगाने घडवून आणतात."
+  },
+  "preventive_measures": {
+    "en": "Plant certified disease-free tissue-cultured saplings from accredited nurseries. Avoid planting during peak monsoon humidity. Disinfect all pruning shears and secateurs with 2.5% sodium hypochlorite solution between trees.",
+    "mr": "प्रमाणित आणि रोगमुक्त उती-संवर्धित (tissue culture) कलमांची लागवड करा. छाटणी करताना कात्री किंवा सिकेटर २.५% सोडियम हायपोक्लोराईटच्या द्रावणाने निर्जंतुक करा."
+  },
+  "cultural_practices": {
+    "en": "Prune and burn infected shoots, twigs, and fallen leaves immediately outside the orchard perimeter. Avoid overhead sprinkler irrigation; use clean drip systems. Maintain strict orchard sanitation and weed-free tree basins.",
+    "mr": "बागेतील रोगट फांद्या, पाने व फळे गोळा करून बागेबाहेर नेऊन जाळून नष्ट करा. ओव्हरहेड तुषार सिंचन टाळा; ठिबक सिंचनाचा वापर करा. बाग नेहमी स्वच्छ ठेवा."
+  },
+  "monitoring_guidance": {
+    "en": "Inspect orchards weekly during vegetative flushes and fruit development stages, checking the lower canopy and shaded inner branches for early water-soaked lesions.",
+    "mr": "पालवी फुटण्याच्या आणि फळ वाढीच्या अवस्थेत आठवड्यातून एकदा झाडांची, विशेषतः आतील सावलीतील भागांची पाहणी करा."
+  },
+  "when_to_consult_expert": {
+    "en": "Seek immediate on-site assistance from an agricultural officer or Krishi Vigyan Kendra (KVK) if fruit cracking lesions are observed or if more than 5% of trees show twig cankers.",
+    "mr": "फळांवर भेगा पडू लागल्यास किंवा बागेत ५% पेक्षा जास्त झाडांच्या फांद्यांवर कॅन्कर दिसल्यास त्वरित कृषी विज्ञान केंद्राशी संपर्क साधा."
+  },
+  "source": {
+    "title": "Integrated Management of Bacterial Blight of Pomegranate",
+    "organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-06-15",
+    "access_date": "2026-10-27"
+  },
+  "review_status": "verified",
+  "last_reviewed_date": "2026-06-15"
+}

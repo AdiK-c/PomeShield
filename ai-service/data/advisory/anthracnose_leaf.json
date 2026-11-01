@@ -1,0 +1,47 @@
+{
+  "disease_id": "anthracnose_leaf",
+  "aliases": [
+    "anthracnose_leaf",
+    "colletotrichum_leaf_spot"
+  ],
+  "organ_type": "LEAF",
+  "category": "PATHOLOGICAL_FUNGAL_DISEASE",
+  "causal_organism": "Colletotrichum gloeosporioides (Penz.)",
+  "common_name": {
+    "en": "Anthracnose Foliar Spot (Unsupported for Automated Diagnosis)",
+    "mr": "अँथ्रॅकनोज पानांवरील ठिपके (स्वयंचलित निदानासाठी असमर्थित)"
+  },
+  "symptoms": {
+    "en": "Circular to angular dark brown sunken spots on leaves that coalesce to cause blight and premature defoliation. Automated vision classification is unvalidated for this leaf disease.",
+    "mr": "पानांवर काळपट तपकिरी खोलगट ठिपके पडतात, पाने जळतात व गळतात. पानांवरील या रोगाचे संगणकीय निदान सध्या प्रमाणित नाही."
+  },
+  "conditions_favoring": {
+    "en": "High humidity (>85% RH) and temperatures between 25°C and 32°C.",
+    "mr": "जास्त हवेतील आर्द्रता (>८५%) आणि २५° ते ३२° से. तापमान."
+  },
+  "preventive_measures": {
+    "en": "Ensure balanced potassium and copper nutrition; avoid excessive succulence.",
+    "mr": "समतोल खत व्यवस्थापन ठेवा आणि बागेत स्वच्छता राखा."
+  },
+  "cultural_practices": {
+    "en": "Remove and destroy fallen leaves and defoliated twigs outside the orchard.",
+    "mr": "गळलेली पाने व सुकलेल्या फांद्या गोळा करून नष्ट करा."
+  },
+  "monitoring_guidance": {
+    "en": "Inspect canopy weekly following rain showers.",
+    "mr": "पावसानंतर दर आठवड्याला झाडांचे निरीक्षण करा."
+  },
+  "when_to_consult_expert": {
+    "en": "Mandatory: Submit scan to expert review queue for phytosanitary validation.",
+    "mr": "अनिवार्य: प्रत्यक्ष तपासणीसाठी तज्ज्ञ पुनरावलोकनासाठी प्रकरण सादर करा."
+  },
+  "source": {
+    "title": "Anthracnose Disease Management in Pomegranate",
+    "organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-07-10",
+    "access_date": "2026-10-29"
+  },
+  "review_status": "unsupported_for_automated_diagnosis",
+  "last_reviewed_date": "2026-10-29"
+}

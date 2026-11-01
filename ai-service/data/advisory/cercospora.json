@@ -1,0 +1,43 @@
+{
+  "disease_id": "cercospora",
+  "aliases": ["cercospora", "cercospora_leaf_spot", "cercospora_spot"],
+  "organ_type": "LEAF_AND_FRUIT",
+  "causal_organism": "Cercospora punicae",
+  "common_name": {
+    "en": "Cercospora Leaf & Fruit Spot",
+    "mr": "सार्कोस्पोरा ठिपके रोग"
+  },
+  "symptoms": {
+    "en": "Circular to sub-circular brown necrotic spots with grayish-white centers and conspicuous dark purple or reddish margins on leaf lamina. On fruits, small brown circular spots appear, leading to rind blemishes and fruit drop under severe infection.",
+    "mr": "पानांवर गोलाकार ते उप-गोलाकार तपकिरी रंगाचे ठिपके पडतात, ज्यांचे मध्यभाग राखाडी-पांढरे व कडा गडद जांभळट असतात. फळांवर लहान तपकिरी गोलाकार डाग पडतात, ज्यामुळे फळांची प्रत खराब होते."
+  },
+  "conditions_favoring": {
+    "en": "Moderate temperatures (24°C to 28°C) accompanied by extended periods of leaf surface wetness and high relative humidity (>85%).",
+    "mr": "२४° ते २८° से. दरम्यान मध्यम तापमान, हवेतील जास्त आर्द्रता (>८५%) आणि पानांवर दीर्घकाळ पाण्याचे थेंब राहणे या रोगाच्या वाढीस पोषक ठरते."
+  },
+  "preventive_measures": {
+    "en": "Ensure optimal tree spacing (4.5m x 3.0m) to allow ample sunlight penetration and airflow. Avoid dense canopy crowding through regular training and pruning.",
+    "mr": "झाडांमध्ये योग्य अंतर (४.५ मी. x ३.० मी.) ठेवा जेणेकरून सूर्यप्रकाश आणि खेळती हवा मिळेल. झाडांची गर्दी होऊ देऊ नका."
+  },
+  "cultural_practices": {
+    "en": "Collect and destroy fallen infected leaves and crop debris from under tree basins. Prune inner criss-cross branches to reduce microclimate humidity.",
+    "mr": "झाडाखाली पडलेली रोगट पाने आणि अवशेष गोळा करून जाळून नष्ट करा. झाडाच्या आतील आडव्या फांद्यांची छाटणी करून हवा खेळती ठेवा."
+  },
+  "monitoring_guidance": {
+    "en": "Monitor lower and middle canopy leaves fortnightly from early monsoon onset through fruit development.",
+    "mr": "पावसाळ्याच्या सुरुवातीपासून फळ वाढीच्या कालावधीत दर पंधरवड्याला झाडाच्या खालच्या व मधल्या भागातील पानांचे निरीक्षण करा."
+  },
+  "when_to_consult_expert": {
+    "en": "Consult a plant pathologist if defoliation exceeds 10% of total canopy or if lesions expand rapidly to maturing fruit clusters.",
+    "mr": "जर झाडाची १०% पेक्षा जास्त पाने गळून पडली किंवा फळांवर ठिपके वेगाने पसरत असतील, तर कृषी तज्ज्ञांचा सल्ला घ्या."
+  },
+  "source": {
+    "title": "Diagnosis and Management of Pomegranate Foliar Diseases",
+    "organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-05-10",
+    "access_date": "2026-10-27"
+  },
+  "review_status": "verified",
+  "last_reviewed_date": "2026-05-10"
+}

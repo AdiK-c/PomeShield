@@ -1,0 +1,47 @@
+{
+  "disease_id": "cercospora_leaf",
+  "aliases": [
+    "cercospora_leaf",
+    "cercospora_leaf_spot"
+  ],
+  "organ_type": "LEAF",
+  "category": "PATHOLOGICAL_FUNGAL_DISEASE",
+  "causal_organism": "Cercospora punicae",
+  "common_name": {
+    "en": "Cercospora Foliar Spot (Unsupported for Automated Diagnosis)",
+    "mr": "सार्कोस्पोरा पानांवरील ठिपके (स्वयंचलित निदानासाठी असमर्थित)"
+  },
+  "symptoms": {
+    "en": "Small, minute circular reddish-brown to black spots with grayish centres on foliage. Automated vision diagnosis is unvalidated on current models.",
+    "mr": "पानांवर लहान, गोलाकार तांबूस-तपकिरी ते काळे ठिपके पडतात ज्यांचे केंद्र राखाडी असते. या रोगाचे स्वयंचलित निदान प्रमाणित नाही."
+  },
+  "conditions_favoring": {
+    "en": "Moderate temperatures (20-28°C) with persistent foliar moisture and morning fog.",
+    "mr": "२०-२८° से. तापमान आणि पानांवरील सततचा ओलावा."
+  },
+  "preventive_measures": {
+    "en": "Ensure good spacing between trees and prune dense inner canopies.",
+    "mr": "झाडांमध्ये योग्य अंतर ठेवा आणि दाट फांद्या विरळ करा."
+  },
+  "cultural_practices": {
+    "en": "Clear dropped foliage from under the tree basin.",
+    "mr": "झाडाखाली पडलेली पाने गोळा करून नष्ट करा."
+  },
+  "monitoring_guidance": {
+    "en": "Inspect lower canopy leaves twice monthly during cool humid seasons.",
+    "mr": "थंड व दमट हवामानात खालच्या फांद्यांवरील पानांचे निरीक्षण करा."
+  },
+  "when_to_consult_expert": {
+    "en": "Submit case for expert agronomist validation.",
+    "mr": "प्रकरण तज्ज्ञ पुनरावलोकनासाठी पाठवा."
+  },
+  "source": {
+    "title": "Cercospora Spot Management Guidelines",
+    "organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-04-05",
+    "access_date": "2026-10-29"
+  },
+  "review_status": "unsupported_for_automated_diagnosis",
+  "last_reviewed_date": "2026-10-29"
+}

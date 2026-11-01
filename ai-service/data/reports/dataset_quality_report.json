@@ -1,0 +1,37 @@
+{
+  "dataset_name": "Real-Farm Pomegranate Crop Dataset",
+  "organ_type": "FRUIT",
+  "total_images": 20,
+  "total_classes": 5,
+  "class_distribution": {
+    "alternaria": 4,
+    "anthracnose": 4,
+    "bacterial_blight": 4,
+    "cercospora": 4,
+    "healthy": 4
+  },
+  "split_distribution": {
+    "train": 10,
+    "val": 5,
+    "test": 5
+  },
+  "resolution_profile": {
+    "min_width": 899,
+    "max_width": 3120,
+    "mean_width": 2624.95,
+    "min_height": 1599,
+    "max_height": 3120,
+    "mean_height": 2739.95
+  },
+  "duplicate_audit": {
+    "exact_duplicates_count": 0,
+    "near_duplicates_count": 0
+  },
+  "readiness_checklist": {
+    "images_verified_readable": true,
+    "corrupt_files_removed": true,
+    "zero_cross_split_leakage": true,
+    "validation_test_unaugmented": true,
+    "standard_224x224_target_ready": true
+  }
+}

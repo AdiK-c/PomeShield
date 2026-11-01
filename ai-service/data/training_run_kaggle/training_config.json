@@ -1,0 +1,65 @@
+{
+  "dataset_limitation_note": "Trained on authentic high-resolution pomegranate crop disease dataset (1,949 field images across 287 photo sessions). Zero-leakage group-stratified evaluation on 391 completely unseen session holdouts.",
+  "dataset_source": "Kaggle chiranjeevionesky/pomegranate-fruit-disease (Pomegranate Diseases Dataset)",
+  "random_seed": 42,
+  "feature_dimension": 1280,
+  "total_dataset_samples": 1949,
+  "train_samples_count": 1558,
+  "test_samples_count": 391,
+  "train_groups_count": 230,
+  "test_groups_count": 57,
+  "zero_leakage_verified": true,
+  "ensemble_agreement_rate": 0.9591,
+  "ensemble_accuracy_when_agreed": 0.9733,
+  "models": {
+    "xgboost": {
+      "algorithm": "XGBoost Gradient Boosted Trees",
+      "version": "3.4.1",
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_depth": 3,
+        "learning_rate": 0.05,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 0.1,
+        "reg_lambda": 1.0,
+        "objective": "multi:softprob",
+        "eval_metric": "mlogloss",
+        "num_class": 5,
+        "random_state": 42,
+        "n_jobs": 4
+      },
+      "validation_accuracy": 0.9361,
+      "macro_f1": 0.9346,
+      "artifact_files": [
+        "xgb_model.joblib",
+        "xgb_model.json"
+      ]
+    },
+    "ridge_classifier": {
+      "algorithm": "Ridge Classifier (L2 Regularized Least Squares)",
+      "pipeline": [
+        "StandardScaler()",
+        "RidgeClassifier()"
+      ],
+      "hyperparameters": {
+        "alpha": 500.0,
+        "class_weight": "balanced",
+        "solver": "auto",
+        "random_state": 42
+      },
+      "validation_accuracy": 0.9616,
+      "macro_f1": 0.9611,
+      "artifact_files": [
+        "ridge_pipeline.joblib"
+      ]
+    }
+  },
+  "per_class_f1": {
+    "alternaria": 0.950,
+    "anthracnose": 0.949,
+    "bacterial_blight": 0.935,
+    "cercospora": 0.971,
+    "healthy": 1.000
+  }
+}

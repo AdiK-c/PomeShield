@@ -1,0 +1,43 @@
+{
+  "disease_id": "anthracnose",
+  "aliases": ["anthracnose", "fruit_rot", "colletotrichum_rot"],
+  "organ_type": "ALL",
+  "causal_organism": "Colletotrichum gloeosporioides",
+  "common_name": {
+    "en": "Anthracnose / Fruit Rot",
+    "mr": "अँथ्रॅकनोज / काळे ठिपके व फळकुज"
+  },
+  "symptoms": {
+    "en": "Circular to irregular dark brown to black sunken spots on young fruits, calyx lobes, and tender leaves. Under humid conditions, gelatinous salmon-pink spore droplets appear in concentric rings inside the lesions. Fruit skin becomes hard, dry, and develops rind cracks.",
+    "mr": "कोवळ्या फळांवर आणि पानांवर गोलाकार, गडद तपकिरी ते काळे खोलगट डाग पडतात. दमट हवेत ठिपक्यांच्या मध्यावर गुलाबी रंगाचे बीजाणू दिसतात. फळाची साल कडक होऊन तडकते."
+  },
+  "conditions_favoring": {
+    "en": "Frequent rain showers, high relative humidity (80-95%), and temperatures between 25°C and 32°C. Insect punctures and mechanical fruit scratches serve as primary fungal entry wounds.",
+    "mr": "वारंवार पडणारा पाऊस, हवेतील ८० ते ९५% आर्द्रता, आणि २५° ते ३२° से. तापमान. किडींनी किंवा काटेरी फांद्यांनी फळांना केलेल्या जखमांमधून बुरशीचा शिरकाव होतो."
+  },
+  "preventive_measures": {
+    "en": "Control fruit sucking moths, thrips, and fruit borers diligently to prevent wound creation. Maintain balanced potassium and calcium fertigation to strengthen pericarp cell walls.",
+    "mr": "फळांना जखमा करणाऱ्या किडींचे (थ्रिप्स, फळ पोखरणारी अळी) वेळेवर नियंत्रण करा. फळाची साल मजबूत राहण्यासाठी पोटाश व कॅल्शियम खतांचे संतुलित व्यवस्थापन करा."
+  },
+  "cultural_practices": {
+    "en": "Remove all dried mummified fruits and dead wood from previous seasons; do not allow infected fruit mummies to remain in the orchard canopy or on tree basins.",
+    "mr": "गेल्या हंगामातील वाळलेल्या फांद्या व सुकलेली फळे (mummified fruits) काढून बागेबाहेर जाळून टाका."
+  },
+  "monitoring_guidance": {
+    "en": "Scout fruit clusters weekly, inspecting the calyx crown and contact points between adjacent touching fruits where moisture collects.",
+    "mr": "फळांचा देठ आणि दोन फळे एकमेकांना जिथे टेकतात तेथे ओल साचून राहते, अशा जागांची आठवड्यातून एकदा नियमित पाहणी करा."
+  },
+  "when_to_consult_expert": {
+    "en": "Seek agronomist advice if sunken lesions develop on more than 3% of developing fruits or if salmon-pink spore masses become visible.",
+    "mr": "फळांवर खोलगट डाग किंवा गुलाबी बुरशी दिसू लागल्यास त्वरित कृषी तज्ज्ञांशी संपर्क साधा."
+  },
+  "source": {
+    "title": "Management of Anthracnose in Pomegranate Orchards",
+    "organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-05-10",
+    "access_date": "2026-10-27"
+  },
+  "review_status": "verified",
+  "last_reviewed_date": "2026-05-10"
+}

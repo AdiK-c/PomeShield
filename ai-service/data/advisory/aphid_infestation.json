@@ -1,0 +1,50 @@
+{
+  "disease_id": "aphid_infestation",
+  "aliases": [
+    "aphid_infestation",
+    "aphis_punicae",
+    "pomegranate_aphid",
+    "shate_anar",
+    "mava"
+  ],
+  "organ_type": "LEAF",
+  "category": "ENTOMOLOGICAL_PEST",
+  "causal_organism": "Aphis punicae Passerini (Hemiptera: Aphididae)",
+  "common_name": {
+    "en": "Pomegranate Aphid Infestation",
+    "mr": "डाळिंबावरील मावा कीड प्रादुर्भाव"
+  },
+  "symptoms": {
+    "en": "Clusters of small, pale green to yellowish sap-sucking aphids congregate on tender shoots and leaf undersides, causing leaf curling, crinkling, stunted shoot growth, and sticky honeydew excretion followed by black sooty mold.",
+    "mr": "कोवळ्या पानांच्या मागच्या बाजूस आणि शेंड्यांवर हिरवट-पिवळसर मावा किडींचे थवे रस शोषण करतात, ज्यामुळे पाने आकसतात, चुरडतात आणि पानांवर चिकट द्रव (हनीड्यू) व काळी काजळी बुरशी पसरते."
+  },
+  "conditions_favoring": {
+    "en": "Dry, cool to warm weather with low rainfall, high temperature fluctuations, and tender new flushes (Mrug and Hasta Bahar flushes) encourage rapid aphid reproduction.",
+    "mr": "कोरडे व उष्ण हवामान, ढगाळ वातावरण आणि झाडांना येणारी नवीन कोवळी पालवी मावा किडीच्या जलद वाढीस पोषक ठरते."
+  },
+  "preventive_measures": {
+    "en": "Install yellow sticky traps (15–20 traps per hectare) at canopy height. Encourage natural predators such as ladybird beetles (Coccinella septempunctata) and lacewings (Chrysoperla zastrowi). Avoid excessive vegetative growth driven by overdosing chemical nitrogen.",
+    "mr": "बागेत हेक्टरी १५-२० पिवळे चिकट सापळे लावा. लेडीबर्ड बीटल (लेडीबग) आणि क्रायसोपर्ला या मित्रकिडींचे संवर्धन करा. अतिरिक्त रासायनिक नत्राचा वापर टाळा."
+  },
+  "cultural_practices": {
+    "en": "Prune water shoots and heavily infested apical twigs and destroy them outside the orchard. Spray cold water jets to dislodge colonies on young saplings, followed by 1% neem oil (Azadirachtin 10,000 ppm).",
+    "mr": "जास्त प्रादुर्भाव असलेले शेंडे छाटून नष्ट करा. कडूनिंब अर्क (नीम तेल) ५ मिली प्रति लिटर पाण्यात मिसळून फवारा."
+  },
+  "monitoring_guidance": {
+    "en": "Inspect 10 randomly selected trees weekly during new flushing periods, focusing on terminal twigs and ventral surfaces of young leaves.",
+    "mr": "पालवीच्या काळात दर आठवड्याला किमान १० झाडांच्या कोवळ्या शेंड्यांची आणि पानांच्या मागच्या भागाची पाहणी करा."
+  },
+  "when_to_consult_expert": {
+    "en": "Seek agronomist advice if aphid colonies exceed the economic threshold (more than 10–15% of shoots infested) despite bio-rational interventions.",
+    "mr": "प्रादुर्भाव १०-१५% पेक्षा जास्त शेंड्यांवर वाढल्यास त्वरित कृषी तज्ज्ञांशी संपर्क साधा."
+  },
+  "source": {
+    "title": "Management of Major Insect Pests of Pomegranate",
+    "organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-08-20",
+    "access_date": "2026-10-29"
+  },
+  "review_status": "verified",
+  "last_reviewed_date": "2026-10-29"
+}

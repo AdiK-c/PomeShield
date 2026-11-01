@@ -1,0 +1,49 @@
+{
+  "disease_id": "leaf_cutting_bee_damage",
+  "aliases": [
+    "leaf_cutting_bee_damage",
+    "megachilidae",
+    "leaf_cutter_bee",
+    "borande_anar"
+  ],
+  "organ_type": "LEAF",
+  "category": "MECHANICAL_BENEFICIAL_INSECT_ACTIVITY",
+  "causal_organism": "Megachile spp. (Hymenoptera: Megachilidae)",
+  "common_name": {
+    "en": "Leaf-Cutting Bee Foliar Activity (Beneficial Pollinator)",
+    "mr": "पाने कापणारी मधमाशी (उपयुक्त परागीभवन कीटक)"
+  },
+  "symptoms": {
+    "en": "Distinctive neat, smooth-edged semicircular or circular pieces cleanly excised from leaf margins. Solitary female bees cut foliage to line brood cells in underground or hollow twig nests. The remaining leaf tissue remains green and healthy without yellow halos or necrosis.",
+    "mr": "पानांच्या कडांवरून अर्धचंद्राकार किंवा गोलाकार तुकडे अत्यंत सुबकपणे कापलेले दिसतात. या माशा घरटे बनवण्यासाठी पाने कापतात. उर्वरित पान पूर्णपणे हिरवे व निरोगी राहते आणि त्यावर कोणताही बुरशीचा प्रादुर्भाव नसतो."
+  },
+  "conditions_favoring": {
+    "en": "Sunny, warm spring and summer days with abundant flowering pomegranate shrubs and nearby sandy soils or hollow wooden nesting sites.",
+    "mr": "उष्ण व कोरडा काळ, सूर्यप्रकाश आणि बागेत फुलोऱ्याचा हंगाम असताना या माशा सक्रिय असतात."
+  },
+  "preventive_measures": {
+    "en": "CRITICAL: Do NOT spray chemical insecticides! Leaf-cutting bees are solitary non-aggressive pollinators crucial for pomegranate flower fertilization and fruit set. Chemical applications kill these beneficial insects and degrade pollination rates.",
+    "mr": "महत्त्वाची सूचना: कीटकनाशकांची फवारणी करू नका! पाने कापणारी मधमाशी ही अत्यंत महत्त्वाची परागीभवन करणारी मित्रकीड आहे. यामुळे उत्पादनात वाढ होते, त्यामुळे फवारणी करून त्यांना मारू नये."
+  },
+  "cultural_practices": {
+    "en": "Because leaf loss is purely cosmetic and typically affects less than 1–2% of canopy foliage, no control is economically necessary. For valuable high-density nursery seedlings, lightweight fine mesh netting can provide physical exclusion.",
+    "mr": "यामुळे बागेचे कोणतेही आर्थिक नुकसान होत नाही. रोपवाटिकेत लहान रोपांचे संरक्षण करायचे असल्यास साध्या जाळीचा (net) वापर करावा."
+  },
+  "monitoring_guidance": {
+    "en": "Observe flowers during morning anthesis to confirm active bee pollination. Confirm that excision margins remain clean without pathogen lesions.",
+    "mr": "सकाळच्या वेळी फुलांवर परागीभवन करणाऱ्या मधमाशांचे निरीक्षण करा आणि कापलेल्या भागाभोवती बुरशी नाही ना याची खात्री करा."
+  },
+  "when_to_consult_expert": {
+    "en": "Consult an entomologist if foliar damage exceeds 20% of young nursery seedlings, or if secondary fungal pathogens enter wounded leaf margins.",
+    "mr": "केवळ रोपवाटिकेत २०% पेक्षा जास्त नुकसान झाल्यासच तज्ज्ञांचा सल्ला घ्यावा."
+  },
+  "source": {
+    "title": "Pollinator Diversity and Conservation in Horticultural Ecosystems",
+    "organization": "ICAR - National Research Centre on Pomegranate & ICAR-IARI",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-04-12",
+    "access_date": "2026-10-29"
+  },
+  "review_status": "verified",
+  "last_reviewed_date": "2026-10-29"
+}

@@ -1,0 +1,4 @@
+,pred_healthy_leaf,pred_aphid_infestation,pred_leaf_cutting_bee_damage
+true_healthy_leaf,62,0,0
+true_aphid_infestation,2,25,0
+true_leaf_cutting_bee_damage,0,0,87

@@ -1,0 +1,35 @@
+{
+  "model_architecture": "MobileNetV2",
+  "weights": "imagenet",
+  "include_top": false,
+  "pooling": "avg",
+  "feature_dimension": 1280,
+  "input_resolution": [
+    224,
+    224,
+    3
+  ],
+  "preprocessing_function": "tf.keras.applications.mobilenet_v2.preprocess_input ([-1, 1] normalization)",
+  "framework_versions": {
+    "tensorflow": "2.22.0-rc0",
+    "numpy": "2.5.2",
+    "pandas": "3.0.5",
+    "python": "3.14.0"
+  },
+  "hardware_info": {
+    "os": "Windows",
+    "os_release": "11",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count": 20
+  },
+  "dataset_statistics": {
+    "train_samples": 36,
+    "train_base_samples": 10,
+    "train_augmented_samples": 26,
+    "val_samples": 5,
+    "test_samples": 5,
+    "feature_matrix_dtype": "float32"
+  },
+  "finite_values_verified": true,
+  "extraction_duration_seconds": 5.53
+}

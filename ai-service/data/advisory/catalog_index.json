@@ -1,0 +1,60 @@
+{
+  "catalog_title": "ICAR-NRCP Grounded Bilingual Advisory Knowledge Base",
+  "catalog_version": "1.0.0",
+  "last_catalog_review": "2026-06-15",
+  "supported_languages": [
+    "en",
+    "mr"
+  ],
+  "disease_classes": [
+    {
+      "disease_id": "bacterial_blight",
+      "canonical_name": "Bacterial Blight / Oily Spot (Telya)",
+      "review_status": "verified",
+      "file": "bacterial_blight.json"
+    },
+    {
+      "disease_id": "cercospora",
+      "canonical_name": "Cercospora Leaf & Fruit Spot",
+      "review_status": "verified",
+      "file": "cercospora.json"
+    },
+    {
+      "disease_id": "anthracnose",
+      "canonical_name": "Anthracnose / Fruit Rot",
+      "review_status": "verified",
+      "file": "anthracnose.json"
+    },
+    {
+      "disease_id": "alternaria",
+      "canonical_name": "Alternaria Leaf & Fruit Blight",
+      "review_status": "verified",
+      "file": "alternaria.json"
+    },
+    {
+      "disease_id": "healthy",
+      "canonical_name": "Healthy Pomegranate Crop",
+      "review_status": "verified",
+      "file": "healthy.json"
+    },
+    {
+      "disease_id": "healthy_leaf",
+      "canonical_name": "Healthy Pomegranate Foliage",
+      "review_status": "verified",
+      "file": "healthy_leaf.json"
+    },
+    {
+      "disease_id": "aphid_infestation",
+      "canonical_name": "Pomegranate Aphid Infestation",
+      "review_status": "verified",
+      "file": "aphid_infestation.json"
+    },
+    {
+      "disease_id": "leaf_cutting_bee_damage",
+      "canonical_name": "Leaf-Cutting Bee Foliar Activity",
+      "review_status": "verified",
+      "file": "leaf_cutting_bee_damage.json"
+    }
+  ],
+  "disclaimer": "Agricultural advisory content is grounded in published guidance from ICAR-NRCP (Solapur). Recommendations provide cultural and preventive agronomic support and do NOT replace official field inspection or authorized plant pathology diagnosis."
+}

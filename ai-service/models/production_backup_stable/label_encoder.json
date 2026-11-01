@@ -1,0 +1,23 @@
+{
+  "classes": [
+    "alternaria",
+    "anthracnose",
+    "bacterial_blight",
+    "cercospora",
+    "healthy"
+  ],
+  "label_to_id": {
+    "alternaria": 0,
+    "anthracnose": 1,
+    "bacterial_blight": 2,
+    "cercospora": 3,
+    "healthy": 4
+  },
+  "id_to_label": {
+    "0": "alternaria",
+    "1": "anthracnose",
+    "2": "bacterial_blight",
+    "3": "cercospora",
+    "4": "healthy"
+  }
+}

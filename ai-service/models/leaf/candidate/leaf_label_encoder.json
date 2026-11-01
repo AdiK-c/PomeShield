@@ -1,0 +1,28 @@
+{
+  "classes": [
+    "healthy_leaf",
+    "aphid_infestation",
+    "leaf_cutting_bee_damage"
+  ],
+  "label_to_id": {
+    "healthy_leaf": 0,
+    "aphid_infestation": 1,
+    "leaf_cutting_bee_damage": 2
+  },
+  "id_to_label": {
+    "0": "healthy_leaf",
+    "1": "aphid_infestation",
+    "2": "leaf_cutting_bee_damage"
+  },
+  "category_taxonomy": {
+    "healthy_leaf": "VEGETATIVE_HEALTH",
+    "aphid_infestation": "ENTOMOLOGICAL_PEST",
+    "leaf_cutting_bee_damage": "MECHANICAL_BENEFICIAL_INSECT_ACTIVITY"
+  },
+  "unsupported_leaf_spot_diseases": [
+    "alternaria_leaf",
+    "anthracnose_leaf",
+    "bacterial_blight_leaf",
+    "cercospora_leaf"
+  ]
+}

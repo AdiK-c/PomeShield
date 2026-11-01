@@ -1,0 +1,48 @@
+{
+  "disease_id": "alternaria_leaf",
+  "aliases": [
+    "alternaria_leaf",
+    "alternaria_leaf_spot",
+    "foliar_alternaria"
+  ],
+  "organ_type": "LEAF",
+  "category": "PATHOLOGICAL_FUNGAL_DISEASE",
+  "causal_organism": "Alternaria alternata (Fr.) Keissl.",
+  "common_name": {
+    "en": "Alternaria Foliar Blight (Unsupported for Automated Diagnosis)",
+    "mr": "अल्टरनेरिया पानांवरील करपा (स्वयंचलित निदानासाठी असमर्थित)"
+  },
+  "symptoms": {
+    "en": "Circular to irregular brown necrotic spots with concentric rings appearing on foliage. Automated image diagnosis for foliar Alternaria is currently unvalidated on this model and requires manual physical inspection.",
+    "mr": "पानांवर गोलाकार ते अनियमित तपकिरी ठिपके आणि वर्तुळाकार वलये दिसतात. या प्रणालीवर पानांवरील अल्टरनेरियाचे स्वयंचलित संगणकीय निदान अजून प्रमाणित केलेले नाही; यासाठी प्रत्यक्ष कृषी तज्ज्ञांकडून तपासणी आवश्यक आहे."
+  },
+  "conditions_favoring": {
+    "en": "Warm temperatures (25-30°C) with frequent showers and leaf wetness exceeding 8 hours.",
+    "mr": "२५-३०° से. तापमान आणि सततच्या पावसामुळे पानांवर साचून राहणारा ओलावा बुरशीच्या वाढीस पोषक ठरतो."
+  },
+  "preventive_measures": {
+    "en": "Maintain proper canopy airflow through canopy management and avoid overhead wetting.",
+    "mr": "झाडामध्ये हवा व सूर्यप्रकाश खेळता राहील अशी छाटणी करा आणि तुषार सिंचन टाळा."
+  },
+  "cultural_practices": {
+    "en": "Collect and burn severely infected leaves to reduce orchard inoculum load.",
+    "mr": "रोगट पाने गोळा करून बागेबाहेर नष्ट करा."
+  },
+  "monitoring_guidance": {
+    "en": "Monitor leaves weekly during cloudy monsoon and post-monsoon weather.",
+    "mr": "पावसाळ्यात आणि ढगाळ वातावरणात पानांचे नियमित निरीक्षण करा."
+  },
+  "when_to_consult_expert": {
+    "en": "Mandatory: Submit this case to an agronomist or local Krishi Vigyan Kendra for laboratory verification.",
+    "mr": "अनिवार्य: अचूक प्रयोगशाळा निदानासाठी त्वरित कृषी तज्ज्ञ किंवा कृषी विज्ञान केंद्राशी संपर्क साधा."
+  },
+  "source": {
+    "title": "Foliar Diseases of Pomegranate and Management Guidelines",
+    "organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-05-18",
+    "access_date": "2026-10-29"
+  },
+  "review_status": "unsupported_for_automated_diagnosis",
+  "last_reviewed_date": "2026-10-29"
+}

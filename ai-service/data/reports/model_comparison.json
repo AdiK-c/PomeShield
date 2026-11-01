@@ -1,0 +1,222 @@
+{
+  "evaluation_title": "Fair Comparative Benchmark: XGBoost vs Ridge Classifier",
+  "evaluation_scope": "Preliminary Exploratory Baseline on MobileNetV2 GAP Embeddings",
+  "dataset_limitation_warning": "CRITICAL CAVEAT: Evaluated on exactly 5 untouched test images (1 per class across 5 disease classes). A single incorrect classification alters overall test accuracy by 20.0 percentage points. These metrics demonstrate pipeline functionality and baseline comparative behavior, NOT production-scale generalization.",
+  "test_sample_count": 5,
+  "models_evaluated": {
+    "xgboost": {
+      "model_name": "XGBoost Classifier",
+      "accuracy": 0.8,
+      "balanced_accuracy": 0.8,
+      "macro_precision": 0.7,
+      "macro_recall": 0.8,
+      "macro_f1": 0.7333333333333333,
+      "weighted_f1": 0.7333333333333333,
+      "per_class": {
+        "alternaria": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "anthracnose": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "bacterial_blight": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        "cercospora": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "healthy": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "training_duration_seconds": 7.34,
+      "inference_latency_ms_per_image": 0.339
+    },
+    "ridge_classifier": {
+      "model_name": "Ridge Classifier (Pipeline)",
+      "accuracy": 0.8,
+      "balanced_accuracy": 0.8,
+      "macro_precision": 0.7,
+      "macro_recall": 0.8,
+      "macro_f1": 0.7333333333333333,
+      "weighted_f1": 0.7333333333333333,
+      "per_class": {
+        "alternaria": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "anthracnose": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "bacterial_blight": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        "cercospora": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "healthy": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "training_duration_seconds": 0.42,
+      "inference_latency_ms_per_image": 0.213,
+      "calibration_method": "Temperature-scaled Softmax (T=2.0) on Linear Decision Margins"
+    }
+  },
+  "per_sample_predictions": [
+    {
+      "image_id": "IMG_20230813_151714_1",
+      "file_name": "IMG_20230813_151714_1.jpg",
+      "true_class": "alternaria",
+      "xgb_predicted": "bacterial_blight",
+      "xgb_confidence": 0.9252,
+      "xgb_correct": false,
+      "ridge_predicted": "bacterial_blight",
+      "ridge_confidence": 0.301,
+      "ridge_correct": false,
+      "models_agreed": true
+    },
+    {
+      "image_id": "IMG_20230813_151558",
+      "file_name": "IMG_20230813_151558.jpg",
+      "true_class": "anthracnose",
+      "xgb_predicted": "anthracnose",
+      "xgb_confidence": 0.8833,
+      "xgb_correct": true,
+      "ridge_predicted": "anthracnose",
+      "ridge_confidence": 0.3737,
+      "ridge_correct": true,
+      "models_agreed": true
+    },
+    {
+      "image_id": "IMG_20230813_090027",
+      "file_name": "IMG_20230813_090027.jpg",
+      "true_class": "bacterial_blight",
+      "xgb_predicted": "bacterial_blight",
+      "xgb_confidence": 0.8397,
+      "xgb_correct": true,
+      "ridge_predicted": "bacterial_blight",
+      "ridge_confidence": 0.3331,
+      "ridge_correct": true,
+      "models_agreed": true
+    },
+    {
+      "image_id": "IMG_20230813_152055_1",
+      "file_name": "IMG_20230813_152055_1.jpg",
+      "true_class": "cercospora",
+      "xgb_predicted": "cercospora",
+      "xgb_confidence": 0.9211,
+      "xgb_correct": true,
+      "ridge_predicted": "cercospora",
+      "ridge_confidence": 0.3563,
+      "ridge_correct": true,
+      "models_agreed": true
+    },
+    {
+      "image_id": "IMG_20230910_102218_1",
+      "file_name": "IMG_20230910_102218_1.jpg",
+      "true_class": "healthy",
+      "xgb_predicted": "healthy",
+      "xgb_confidence": 0.869,
+      "xgb_correct": true,
+      "ridge_predicted": "healthy",
+      "ridge_confidence": 0.3063,
+      "ridge_correct": true,
+      "models_agreed": true
+    }
+  ],
+  "evaluation_timestamp": "2026-10-29T08:20:51Z"
+}

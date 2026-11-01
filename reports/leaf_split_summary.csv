@@ -1,0 +1,4 @@
+canonical_label,train_count,val_count,test_count,total_count,train_pct,val_pct,test_pct
+healthy_leaf,293,63,62,418,70.1%,15.1%,14.8%
+aphid_infestation,129,28,27,184,70.1%,15.2%,14.7%
+leaf_cutting_bee_damage,403,86,87,576,70.0%,14.9%,15.1%

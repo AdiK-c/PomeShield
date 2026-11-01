@@ -1,0 +1,10 @@
+target/
+.mvn/
+*.log
+logs/
+storage/
+.git/
+.gitignore
+.idea/
+*.iml
+.vscode/

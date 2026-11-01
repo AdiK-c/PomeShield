@@ -1,0 +1,76 @@
+{
+  "phase": 5,
+  "milestone_title": "Uncertainty Quantification, Model Disagreement, Explainability & Severity Feasibility",
+  "execution_timestamp": "2026-10-27T18:45:00Z",
+  "status": "COMPLETED",
+  "small_dataset_limitation_statement": "Preliminary exploratory evaluation conducted on small real-farm pomegranate dataset (20 ground-truth images across 5 classes). Thresholds are provisional defaults intentionally biased toward human review, and metrics reflect pipeline functionality rather than production-scale generalization.",
+  "components_implemented": {
+    "decision_engine": {
+      "module": "ai-service/src/prediction/decision_engine.py",
+      "statuses_supported": [
+        "PREDICTION_ACCEPTED",
+        "REVIEW_REQUIRED",
+        "INVALID_INPUT",
+        "MODEL_ERROR"
+      ],
+      "provisional_threshold_policy": {
+        "policy_name": "PROVISIONAL_CONSERVATIVE_V1",
+        "min_xgb_confidence": 0.70,
+        "max_entropy_bits": 1.50,
+        "min_ridge_margin_gap": 0.10,
+        "require_agreement": true,
+        "policy_status": "PROVISIONAL"
+      },
+      "rules_enforced": [
+        "Models disagree -> REVIEW_REQUIRED",
+        "XGBoost confidence < 0.70 -> REVIEW_REQUIRED",
+        "Predictive entropy > 1.50 bits -> REVIEW_REQUIRED",
+        "Ridge top margin gap < 0.10 -> REVIEW_REQUIRED",
+        "Malformed or non-finite inputs -> INVALID_INPUT or MODEL_ERROR",
+        "Mandatory safety mandate attached to all diagnostic outputs"
+      ]
+    },
+    "explainable_ai": {
+      "gradcam": {
+        "module": "ai-service/src/explainability/gradcam.py",
+        "target_conv_layer": "out_relu",
+        "raw_feature_map_shape": [7, 7, 1280],
+        "upsampled_heatmap_shape": [224, 224],
+        "analytical_gradient_source": "MobileNetV2 GAP + Ridge Pipeline analytical hyperplane weights",
+        "numerical_validity": "100% finite, normalized to [0, 1], JET colormap overlay verified",
+        "saved_demonstration_visualization": "ai-service/data/reports/demonstration_gradcam.png"
+      },
+      "feature_importance": {
+        "ridge_explainer": "ai-service/src/explainability/feature_importance.py (RidgeFeatureExplainer)",
+        "xgb_explainer": "ai-service/src/explainability/feature_importance.py (XGBoostFeatureExplainer)",
+        "biological_caveats_attached": true
+      }
+    },
+    "severity_estimation": {
+      "module": "ai-service/src/severity/severity_interface.py",
+      "interface": "SeverityEstimatorInterface",
+      "active_implementation": "DefaultSeverityEstimator",
+      "status_yielded": "SEVERITY_UNAVAILABLE",
+      "reason": "Current dataset lacks verified pixel-level lesion masks and clinical severity stage grades. Data fabrication strictly prohibited.",
+      "deferred_work": "Ingestion, verification, and training on Candidate 4 (Mendeley 5.15 GB dataset) pending in future data curation phase"
+    },
+    "unified_inference_service": {
+      "module": "ai-service/src/prediction/inference_service.py",
+      "class": "PomegranatePredictor",
+      "model_persistence": "Loaded once in memory; avoids reloading per query",
+      "demonstration_script": "ai-service/scripts/demonstrate_inference.py"
+    }
+  },
+  "automated_testing_summary": {
+    "test_suite_total_tests": 35,
+    "tests_passed": 35,
+    "tests_failed": 0,
+    "pass_rate_percentage": 100.0,
+    "breakdown_by_file": {
+      "test_dataset_pipeline.py": "6 / 6 passed (Phase 2)",
+      "test_feature_extraction.py": "8 / 8 passed (Phase 3)",
+      "test_model_training.py": "10 / 10 passed (Phase 4)",
+      "test_prediction_engine.py": "11 / 11 passed (Phase 5)"
+    }
+  }
+}

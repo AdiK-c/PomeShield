@@ -1,0 +1,87 @@
+{
+  "phase": 6,
+  "milestone_title": "FastAPI AI Microservice and Bilingual Agricultural Advisory Engine",
+  "execution_timestamp": "2026-10-27T18:55:00Z",
+  "status": "COMPLETED",
+  "api_specification": {
+    "framework": "FastAPI",
+    "version": "1.0.0",
+    "base_url": "http://localhost:8000",
+    "documentation_url": "http://localhost:8000/docs",
+    "endpoints_implemented": [
+      {
+        "method": "GET",
+        "path": "/health",
+        "description": "Liveness and model readiness probe (returns 503 if models fail to load)"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/info",
+        "description": "API capabilities, model metadata, and explicit limitations"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/predict",
+        "description": "Multipart crop image prediction with dual-model policy gating"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/explain",
+        "description": "Grad-CAM visual activation heatmap and feature contributions"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/advisory/{disease_class}",
+        "description": "Bilingual ICAR-NRCP agricultural advisory (English 'en' and Marathi 'mr')"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/advisory",
+        "description": "Catalog index of supported disease classes and languages"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/reviews",
+        "description": "Read-only queue of cases flagged for expert agronomist review"
+      }
+    ]
+  },
+  "bilingual_advisory_catalog": {
+    "source_organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "supported_languages": ["en", "mr"],
+    "verified_disease_classes": [
+      "bacterial_blight",
+      "cercospora",
+      "anthracnose",
+      "alternaria",
+      "healthy"
+    ],
+    "verification_policy": "ICAR-NRCP grounded literature; cultural/preventive priority; chemical prescriptions prohibited"
+  },
+  "security_and_reliability": {
+    "max_upload_size_mb": 10,
+    "allowed_extensions": [".jpg", ".jpeg", ".png", ".webp"],
+    "image_decoding": "In-memory via PIL.Image (zero raw image disk retention by default)",
+    "request_id_tracing": true,
+    "cors_restricted": true,
+    "sanitized_error_handling": true
+  },
+  "database_integration": {
+    "persistence_mode": "DEVELOPMENT_IN_MEMORY",
+    "postgresql_detected": true,
+    "persistence_status": "Stateless development mode active (DB_PASSWORD environment variable not configured). Review cases tracked in volatile memory."
+  },
+  "automated_testing_summary": {
+    "total_regression_tests": 53,
+    "passed": 53,
+    "failed": 0,
+    "pass_rate_percentage": 100.0,
+    "breakdown_by_file": {
+      "test_dataset_pipeline.py": "6 / 6 passed (Phase 2)",
+      "test_feature_extraction.py": "8 / 8 passed (Phase 3)",
+      "test_model_training.py": "10 / 10 passed (Phase 4)",
+      "test_prediction_engine.py": "11 / 11 passed (Phase 5)",
+      "test_api_endpoints.py": "18 / 18 passed (Phase 6)"
+    }
+  }
+}

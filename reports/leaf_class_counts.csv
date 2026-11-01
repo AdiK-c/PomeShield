@@ -1,0 +1,4 @@
+canonical_label,source_folder,total_files,unique_sha256_files,specimen_groups
+healthy_leaf,07-Pomegranate_Healthy,418,418,418
+aphid_infestation,08-Pomegranate_Aphis_Punicae,184,184,184
+leaf_cutting_bee_damage,09-Pomegranate_Leaf-Cutting_Bees,591,576,576

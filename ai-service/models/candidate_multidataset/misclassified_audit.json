@@ -1,0 +1,282 @@
+[
+  {
+    "sample_index": 4,
+    "file_name": "IMG_20230813_154628.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Cercospora_Pomegranate/IMG_20230813_154628.jpg",
+    "true_class": "cercospora",
+    "ridge_pred": "cercospora",
+    "xgb_pred": "alternaria",
+    "models_agreed": false,
+    "capture_group": "cercospora_20230813_1546"
+  },
+  {
+    "sample_index": 26,
+    "file_name": "IMG_20230813_095817_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Bacterial_Blight_Pomegranate/IMG_20230813_095817_1.jpg",
+    "true_class": "bacterial_blight",
+    "ridge_pred": "alternaria",
+    "xgb_pred": "bacterial_blight",
+    "models_agreed": false,
+    "capture_group": "bacterial_blight_20230813_0958"
+  },
+  {
+    "sample_index": 30,
+    "file_name": "IMG_20230916_105016_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Bacterial_Blight_Pomegranate/IMG_20230916_105016_1.jpg",
+    "true_class": "bacterial_blight",
+    "ridge_pred": "bacterial_blight",
+    "xgb_pred": "alternaria",
+    "models_agreed": false,
+    "capture_group": "bacterial_blight_20230916_1050"
+  },
+  {
+    "sample_index": 35,
+    "file_name": "IMG_20230916_112718_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Alternaria_Pomegranate/IMG_20230916_112718_1.jpg",
+    "true_class": "alternaria",
+    "ridge_pred": "alternaria",
+    "xgb_pred": "bacterial_blight",
+    "models_agreed": false,
+    "capture_group": "alternaria_20230916_1127"
+  },
+  {
+    "sample_index": 62,
+    "file_name": "IMG_20230903_115821.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Anthracnose_Pomegranate/IMG_20230903_115821.jpg",
+    "true_class": "anthracnose",
+    "ridge_pred": "alternaria",
+    "xgb_pred": "healthy",
+    "models_agreed": false,
+    "capture_group": "anthracnose_20230903_1158"
+  },
+  {
+    "sample_index": 152,
+    "file_name": "IMG_20230903_122805_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Anthracnose_Pomegranate/IMG_20230903_122805_1.jpg",
+    "true_class": "anthracnose",
+    "ridge_pred": "healthy",
+    "xgb_pred": "healthy",
+    "models_agreed": true,
+    "capture_group": "anthracnose_20230903_1228"
+  },
+  {
+    "sample_index": 195,
+    "file_name": "IMG_20230903_122906_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Anthracnose_Pomegranate/IMG_20230903_122906_1.jpg",
+    "true_class": "anthracnose",
+    "ridge_pred": "healthy",
+    "xgb_pred": "healthy",
+    "models_agreed": true,
+    "capture_group": "anthracnose_20230903_1229"
+  },
+  {
+    "sample_index": 198,
+    "file_name": "IMG_20230813_162933_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Cercospora_Pomegranate/IMG_20230813_162933_1.jpg",
+    "true_class": "cercospora",
+    "ridge_pred": "cercospora",
+    "xgb_pred": "anthracnose",
+    "models_agreed": false,
+    "capture_group": "cercospora_20230813_1629"
+  },
+  {
+    "sample_index": 262,
+    "file_name": "IMG_20230813_165855.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Bacterial_Blight_Pomegranate/IMG_20230813_165855.jpg",
+    "true_class": "bacterial_blight",
+    "ridge_pred": "alternaria",
+    "xgb_pred": "alternaria",
+    "models_agreed": true,
+    "capture_group": "bacterial_blight_20230813_1658"
+  },
+  {
+    "sample_index": 265,
+    "file_name": "IMG_20230813_151756_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Cercospora_Pomegranate/IMG_20230813_151756_1.jpg",
+    "true_class": "cercospora",
+    "ridge_pred": "cercospora",
+    "xgb_pred": "bacterial_blight",
+    "models_agreed": false,
+    "capture_group": "cercospora_20230813_1517"
+  },
+  {
+    "sample_index": 274,
+    "file_name": "IMG_20230916_112716_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Alternaria_Pomegranate/IMG_20230916_112716_1.jpg",
+    "true_class": "alternaria",
+    "ridge_pred": "alternaria",
+    "xgb_pred": "bacterial_blight",
+    "models_agreed": false,
+    "capture_group": "alternaria_20230916_1127"
+  },
+  {
+    "sample_index": 282,
+    "file_name": "IMG_20230903_115920_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Anthracnose_Pomegranate/IMG_20230903_115920_1.jpg",
+    "true_class": "anthracnose",
+    "ridge_pred": "alternaria",
+    "xgb_pred": "alternaria",
+    "models_agreed": true,
+    "capture_group": "anthracnose_20230903_1159"
+  },
+  {
+    "sample_index": 285,
+    "file_name": "IMG_20230813_160541_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Cercospora_Pomegranate/IMG_20230813_160541_1.jpg",
+    "true_class": "cercospora",
+    "ridge_pred": "cercospora",
+    "xgb_pred": "anthracnose",
+    "models_agreed": false,
+    "capture_group": "cercospora_20230813_1605"
+  },
+  {
+    "sample_index": 295,
+    "file_name": "IMG_20230903_150649_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Anthracnose_Pomegranate/IMG_20230903_150649_1.jpg",
+    "true_class": "anthracnose",
+    "ridge_pred": "cercospora",
+    "xgb_pred": "anthracnose",
+    "models_agreed": false,
+    "capture_group": "anthracnose_20230903_1506"
+  },
+  {
+    "sample_index": 303,
+    "file_name": "IMG_20230916_112134_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Bacterial_Blight_Pomegranate/IMG_20230916_112134_1.jpg",
+    "true_class": "bacterial_blight",
+    "ridge_pred": "bacterial_blight",
+    "xgb_pred": "healthy",
+    "models_agreed": false,
+    "capture_group": "bacterial_blight_20230916_1121"
+  },
+  {
+    "sample_index": 349,
+    "file_name": "IMG_20230916_114837.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Alternaria_Pomegranate/IMG_20230916_114837.jpg",
+    "true_class": "alternaria",
+    "ridge_pred": "bacterial_blight",
+    "xgb_pred": "bacterial_blight",
+    "models_agreed": true,
+    "capture_group": "alternaria_20230916_1148"
+  },
+  {
+    "sample_index": 415,
+    "file_name": "IMG_20230916_112746_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Alternaria_Pomegranate/IMG_20230916_112746_1.jpg",
+    "true_class": "alternaria",
+    "ridge_pred": "bacterial_blight",
+    "xgb_pred": "alternaria",
+    "models_agreed": false,
+    "capture_group": "alternaria_20230916_1127"
+  },
+  {
+    "sample_index": 418,
+    "file_name": "IMG_20230916_112803.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Bacterial_Blight_Pomegranate/IMG_20230916_112803.jpg",
+    "true_class": "bacterial_blight",
+    "ridge_pred": "alternaria",
+    "xgb_pred": "bacterial_blight",
+    "models_agreed": false,
+    "capture_group": "bacterial_blight_20230916_1128"
+  },
+  {
+    "sample_index": 453,
+    "file_name": "IMG_20230916_114805_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Alternaria_Pomegranate/IMG_20230916_114805_1.jpg",
+    "true_class": "alternaria",
+    "ridge_pred": "alternaria",
+    "xgb_pred": "bacterial_blight",
+    "models_agreed": false,
+    "capture_group": "alternaria_20230916_1148"
+  },
+  {
+    "sample_index": 471,
+    "file_name": "IMG_20230916_114835_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Alternaria_Pomegranate/IMG_20230916_114835_1.jpg",
+    "true_class": "alternaria",
+    "ridge_pred": "bacterial_blight",
+    "xgb_pred": "bacterial_blight",
+    "models_agreed": true,
+    "capture_group": "alternaria_20230916_1148"
+  },
+  {
+    "sample_index": 526,
+    "file_name": "IMG_20230903_115824_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Anthracnose_Pomegranate/IMG_20230903_115824_1.jpg",
+    "true_class": "anthracnose",
+    "ridge_pred": "alternaria",
+    "xgb_pred": "alternaria",
+    "models_agreed": true,
+    "capture_group": "anthracnose_20230903_1158"
+  },
+  {
+    "sample_index": 560,
+    "file_name": "IMG_20230813_151701.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Anthracnose_Pomegranate/IMG_20230813_151701.jpg",
+    "true_class": "anthracnose",
+    "ridge_pred": "cercospora",
+    "xgb_pred": "cercospora",
+    "models_agreed": true,
+    "capture_group": "anthracnose_20230813_1517"
+  },
+  {
+    "sample_index": 579,
+    "file_name": "IMG_20230813_151812.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Anthracnose_Pomegranate/IMG_20230813_151812.jpg",
+    "true_class": "anthracnose",
+    "ridge_pred": "bacterial_blight",
+    "xgb_pred": "bacterial_blight",
+    "models_agreed": true,
+    "capture_group": "anthracnose_20230813_1518"
+  },
+  {
+    "sample_index": 595,
+    "file_name": "IMG_20230813_165849_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Bacterial_Blight_Pomegranate/IMG_20230813_165849_1.jpg",
+    "true_class": "bacterial_blight",
+    "ridge_pred": "bacterial_blight",
+    "xgb_pred": "alternaria",
+    "models_agreed": false,
+    "capture_group": "bacterial_blight_20230813_1658"
+  },
+  {
+    "sample_index": 603,
+    "file_name": "IMG_20230813_151702_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Anthracnose_Pomegranate/IMG_20230813_151702_1.jpg",
+    "true_class": "anthracnose",
+    "ridge_pred": "cercospora",
+    "xgb_pred": "bacterial_blight",
+    "models_agreed": false,
+    "capture_group": "anthracnose_20230813_1517"
+  },
+  {
+    "sample_index": 614,
+    "file_name": "IMG_20230916_132210_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Alternaria_Pomegranate/IMG_20230916_132210_1.jpg",
+    "true_class": "alternaria",
+    "ridge_pred": "alternaria",
+    "xgb_pred": "healthy",
+    "models_agreed": false,
+    "capture_group": "alternaria_20230916_1322"
+  },
+  {
+    "sample_index": 639,
+    "file_name": "IMG_20230813_101231.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Bacterial_Blight_Pomegranate/IMG_20230813_101231.jpg",
+    "true_class": "bacterial_blight",
+    "ridge_pred": "alternaria",
+    "xgb_pred": "alternaria",
+    "models_agreed": true,
+    "capture_group": "bacterial_blight_20230813_1012"
+  },
+  {
+    "sample_index": 712,
+    "file_name": "IMG_20230903_115805_1.jpg",
+    "file_path": "~/.cache/kagglehub/datasets/amdatas/fruits-diseases-classification-dataset/versions/1/FRUITS DISEASES CLASSIFICATION/POMEGRANATE/Anthracnose_Pomegranate/IMG_20230903_115805_1.jpg",
+    "true_class": "anthracnose",
+    "ridge_pred": "healthy",
+    "xgb_pred": "anthracnose",
+    "models_agreed": false,
+    "capture_group": "anthracnose_20230903_1158"
+  }
+]

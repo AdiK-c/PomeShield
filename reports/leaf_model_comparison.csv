@@ -1,0 +1,3 @@
+model_name,model_type,hyperparameters,test_accuracy,test_balanced_accuracy,test_macro_precision,test_macro_recall,test_macro_f1,healthy_leaf_f1,aphid_infestation_f1,leaf_cutting_bee_damage_f1,model_size_mb,mean_latency_ms,exact_test_support
+Candidate A: Ridge Classifier Pipeline,StandardScaler + RidgeClassifier,"{""alpha"": 25.0, ""class_weight"": null}",100.00%,100.00%,100.00%,100.00%,1.0000,1.0000,1.0000,1.0000,0.045,0.242,176
+Candidate B: XGBoost Classifier,XGBClassifier (multi:softprob),"{""max_depth"": 3, ""learning_rate"": 0.08, ""n_estimators"": 60, ""subsample"": 0.85, ""colsample_bytree"": 0.85}",98.86%,97.53%,98.96%,97.53%,0.9819,0.9841,0.9615,1.0000,0.202,0.290,176

@@ -1,0 +1,47 @@
+{
+  "disease_id": "healthy_leaf",
+  "aliases": [
+    "healthy_leaf",
+    "pomegranate_healthy_leaf",
+    "salem_anar"
+  ],
+  "organ_type": "LEAF",
+  "category": "VEGETATIVE_HEALTH",
+  "common_name": {
+    "en": "Healthy Pomegranate Foliage",
+    "mr": "निरोगी डाळिंब पान / पालवी"
+  },
+  "symptoms": {
+    "en": "Leaves exhibit vibrant green coloration, smooth margins, firm cuticles, and no necrotic lesions, fungal spotting, chlorosis, or insect feeding signs.",
+    "mr": "पाने चमकदार हिरवी, गुळगुळीत कडांची, निरोगी असून त्यावर कोणताही डाग, बुरशी, पिवळेपणा किंवा किडीचा प्रादुर्भाव नाही."
+  },
+  "conditions_favoring": {
+    "en": "Balanced soil nutrition, optimal drip irrigation, good sunlight penetration, and proper canopy aeration promote vigorous foliar health.",
+    "mr": "समतोल पोषण, ठिबक सिंचन, भरपूर सूर्यप्रकाश आणि झाडांमध्ये हवा खेळती राहिल्याने पाने निरोगी राहतात."
+  },
+  "preventive_measures": {
+    "en": "Maintain recommended organic manure and micronutrient foliar sprays. Monitor canopy regularly during seasonal flushes (Bahar management).",
+    "mr": "योग्य सेंद्रिय खते आणि सूक्ष्म अन्नद्रव्यांची फवारणी करा. नवीन पालवीच्या वेळी नियमित निरीक्षण ठेवा."
+  },
+  "cultural_practices": {
+    "en": "Maintain weed-free tree basins and balanced nitrogen fertilization to prevent excessive succulent growth that attracts sap-sucking pests.",
+    "mr": "झाडाचे आळे तणमुक्त ठेवा आणि अतिरिक्त नत्र खतांचा वापर टाळा ज्यामुळे रसशोषक किडींचा प्रादुर्भाव रोखता येतो."
+  },
+  "monitoring_guidance": {
+    "en": "Perform bi-weekly canopy walkthroughs to verify uniform leaf color and check leaf undersides for early signs of pests.",
+    "mr": "दर पंधरा दिवसांनी बागेची पाहणी करा आणि पानांच्या मागील बाजूस किडींची उपस्थिती तपासा."
+  },
+  "when_to_consult_expert": {
+    "en": "Consult an agronomist if leaf yellowing, premature defoliation, or abnormal leaf curling begins to develop across multiple trees.",
+    "mr": "पाने पिवळी पडू लागल्यास किंवा गळू लागल्यास कृषी तज्ज्ञांचा सल्ला घ्या."
+  },
+  "source": {
+    "title": "Good Agricultural Practices for Pomegranate Cultivation",
+    "organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-01-10",
+    "access_date": "2026-10-29"
+  },
+  "review_status": "verified",
+  "last_reviewed_date": "2026-10-29"
+}

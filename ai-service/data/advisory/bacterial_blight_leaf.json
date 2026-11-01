@@ -1,0 +1,48 @@
+{
+  "disease_id": "bacterial_blight_leaf",
+  "aliases": [
+    "bacterial_blight_leaf",
+    "telya_leaf",
+    "xanthomonas_leaf"
+  ],
+  "organ_type": "LEAF",
+  "category": "PATHOLOGICAL_BACTERIAL_DISEASE",
+  "causal_organism": "Xanthomonas axonopodis pv. punicae",
+  "common_name": {
+    "en": "Bacterial Blight Foliar Spot (Unsupported for Automated Diagnosis)",
+    "mr": "तेल्या पानांवरील ठिपके (स्वयंचलित निदानासाठी असमर्थित)"
+  },
+  "symptoms": {
+    "en": "Water-soaked translucent spots with greasy oily appearance turning dark brown to black with yellow halos. Because foliar blight requires lab culture or expert inspection, automated leaf classification is strictly routed to review.",
+    "mr": "पानांवर पाणावलेले तेलकट ठिपके दिसतात ज्यांच्याभोवती पिवळे वलय असते. या रोगाचे स्वयंचलित संगणकीय निदान प्रमाणित नसल्याने प्रकरण थेट तज्ज्ञांकडे पाठवले जाते."
+  },
+  "conditions_favoring": {
+    "en": "Intermittent monsoon rains, high humidity, and temperatures of 28-35°C.",
+    "mr": "पावसाळी हवामान, जास्त आर्द्रता आणि २८-३५° से. तापमान."
+  },
+  "preventive_measures": {
+    "en": "Sterilize pruning tools with sodium hypochlorite and use disease-free planting stock.",
+    "mr": "छाटणीची अवजारे निर्जंतुक करा आणि निरोगी कलमे वापरा."
+  },
+  "cultural_practices": {
+    "en": "Sanitize orchard basins and prune infected shoots during dry periods.",
+    "mr": "बागेची स्वच्छता राखा आणि वाळलेल्या फांद्या कापून नष्ट करा."
+  },
+  "monitoring_guidance": {
+    "en": "Perform daily scouting during rainy spells in Hasta and Mrug bahar.",
+    "mr": "पावसाळ्याच्या दिवसात दररोज बागेची पाहणी करा."
+  },
+  "when_to_consult_expert": {
+    "en": "Immediate: Contact an agronomist or ICAR-NRCP advisory team immediately.",
+    "mr": "त्वरित: कृषी तज्ज्ञ किंवा राष्ट्रीय डाळिंब संशोधन केंद्राशी त्वरित संपर्क साधा."
+  },
+  "source": {
+    "title": "Bacterial Blight Advisory and Surveillance Protocol",
+    "organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-06-15",
+    "access_date": "2026-10-29"
+  },
+  "review_status": "unsupported_for_automated_diagnosis",
+  "last_reviewed_date": "2026-10-29"
+}

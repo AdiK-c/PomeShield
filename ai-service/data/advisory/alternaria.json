@@ -1,0 +1,43 @@
+{
+  "disease_id": "alternaria",
+  "aliases": ["alternaria", "alternaria_blight", "alternaria_leaf_spot"],
+  "organ_type": "LEAF_AND_FRUIT",
+  "causal_organism": "Alternaria alternata",
+  "common_name": {
+    "en": "Alternaria Leaf & Fruit Blight",
+    "mr": "अल्टरनेरिया करपा"
+  },
+  "symptoms": {
+    "en": "Small, reddish-brown to dark brown circular spots exhibiting distinct target-board concentric zonation rings. On fruit surfaces, circular depressed lesions develop, turning dark brown with velvety fungal sporulation under prolonged moisture.",
+    "mr": "पानांवर लालसर-तपकिरी ठिपके दिसतात ज्यांच्यामध्ये रिंगसारखे गोलाकार वलय असते. फळांवर खोलगट तपकिरी डाग पडतात आणि दमट हवेत त्यावर मखमली काळी बुरशी वाढते."
+  },
+  "conditions_favoring": {
+    "en": "Warm temperatures (26°C to 32°C), high humidity (>80%), morning dew accumulation, and water stagnation in soil basins.",
+    "mr": "२६° ते ३२° से. तापमान, ८०% पेक्षा जास्त आर्द्रता, सकाळी पानांवर पडणारे दव आणि झाडाच्या मुळांशी पाणी साचणे या रोगास अनुकूल ठरते."
+  },
+  "preventive_measures": {
+    "en": "Prevent water accumulation and soil saturation in tree root zones through efficient drainage. Avoid excessive nitrogen fertigation that creates overly succulent, fragile foliage.",
+    "mr": "झाडाच्या बुंध्याजवळ पाणी साचू देऊ नका; निचरा चांगला ठेवा. अतिरिक्त नत्र खतांचा वापर टाळा जेणेकरून पालवी जास्त नाजूक होणार नाही."
+  },
+  "cultural_practices": {
+    "en": "Ensure proper orchard drainage channels. Collect and compost or bury fallen infected leaves and crop debris away from the plantation.",
+    "mr": "बागेत पाण्याचा निचरा व्यवस्थित करा. गळून पडलेली पाने गोळा करून नष्ट करा."
+  },
+  "monitoring_guidance": {
+    "en": "Examine older bottom canopy leaves first, as Alternaria typically initiates on mature foliage before spreading upward to fruit clusters.",
+    "mr": "झाडाच्या खालच्या जुन्या पानांचे प्रथम निरीक्षण करा, कारण या रोगाची सुरुवात खालच्या पानांवरून होते आणि नंतर फळांवर पसरते."
+  },
+  "when_to_consult_expert": {
+    "en": "Consult an agricultural extension specialist if concentric target spots appear on more than 5% of developing fruits.",
+    "mr": "फळांवर वलयाकार डाग दिसू लागल्यास कृषी विज्ञान केंद्र किंवा तालुका कृषी अधिकाऱ्यांचा सल्ला घ्या."
+  },
+  "source": {
+    "title": "Foliar Blights of Pomegranate and Their Eco-Friendly Management",
+    "organization": "ICAR - National Research Centre on Pomegranate, Solapur",
+    "url": "https://nrcpomegranate.icar.gov.in",
+    "publication_date": "2023-04-20",
+    "access_date": "2026-10-27"
+  },
+  "review_status": "verified",
+  "last_reviewed_date": "2026-04-20"
+}

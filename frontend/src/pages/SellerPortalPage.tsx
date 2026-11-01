@@ -1,0 +1,1151 @@
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
+import { marketplaceService } from '../services/marketplaceService';
+import {
+  SellerApplicationData,
+  SellerProfileData,
+  SellerInventoryItem,
+  Product,
+  Quotation,
+  TreatmentRequest,
+} from '../types/marketplace';
+import {
+  Store,
+  FileCheck,
+  Package,
+  Plus,
+  RefreshCw,
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  Send,
+  Edit,
+  Trash2,
+  FileText,
+  Truck,
+  MapPin,
+  X,
+  Eye,
+  ShieldCheck,
+  ChevronRight,
+} from 'lucide-react';
+
+export const SellerPortalPage: React.FC = () => {
+  const { user } = useAuth();
+  const { t, language } = useLanguage();
+
+  // Portal State
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  // Application & Profile
+  const [application, setApplication] = useState<SellerApplicationData | null>(null);
+  const [profile, setProfile] = useState<SellerProfileData | null>(null);
+  const [activeTab, setActiveTab] = useState<'requests' | 'quotations' | 'inventory' | 'profile'>('requests');
+
+  // Application form fields (if not yet applied)
+  const [businessName, setBusinessName] = useState('');
+  const [tradeLicenseNumber, setTradeLicenseNumber] = useState('');
+  const [gstin, setGstin] = useState('');
+  const [storeAddress, setStoreAddress] = useState('');
+  const [district, setDistrict] = useState('Pune');
+  const [taluka, setTaluka] = useState('');
+  const [pincode, setPincode] = useState('');
+  const [latitude, setLatitude] = useState('18.5204');
+  const [longitude, setLongitude] = useState('73.8567');
+  const [supportsDelivery, setSupportsDelivery] = useState(true);
+  const [deliveryRadiusKm, setDeliveryRadiusKm] = useState('25');
+  const [licenseFile, setLicenseFile] = useState<File | null>(null);
+  const [licenseType, setLicenseType] = useState('PESTICIDE_RETAIL');
+  const [licenseNumber, setLicenseNumber] = useState('');
+  const [issuingAuthority, setIssuingAuthority] = useState('Department of Agriculture, Maharashtra');
+  const [validTo, setValidTo] = useState('2028-12-31');
+  const [submittingApp, setSubmittingApp] = useState(false);
+
+  // Matched Requests State
+  const [matchedRequests, setMatchedRequests] = useState<any[]>([]);
+  const [selectedRequestDetails, setSelectedRequestDetails] = useState<any | null>(null);
+
+  // Quotation Creation State
+  const [showQuotationModal, setShowQuotationModal] = useState(false);
+  const [targetRequest, setTargetRequest] = useState<any | null>(null);
+  const [quotationNotes, setQuotationNotes] = useState('');
+  const [quoteItems, setQuoteItems] = useState<
+    Array<{
+      sellerInventoryId: number;
+      productId: number;
+      quantity: number;
+      unitPrice: number;
+      hsnCode: string;
+      notes: string;
+    }>
+  >([]);
+  const [submittingQuote, setSubmittingQuote] = useState(false);
+
+  // Seller Quotations
+  const [sellerQuotes, setSellerQuotes] = useState<Quotation[]>([]);
+
+  // Inventory State
+  const [inventory, setInventory] = useState<SellerInventoryItem[]>([]);
+  const [catalogProducts, setCatalogProducts] = useState<Product[]>([]);
+  const [showAddInventoryModal, setShowAddInventoryModal] = useState(false);
+  const [newInvProductId, setNewInvProductId] = useState<number | ''>('');
+  const [newInvBatch, setNewInvBatch] = useState('');
+  const [newInvStock, setNewInvStock] = useState('100');
+  const [newInvUom, setNewInvUom] = useState('LITRE');
+  const [newInvMrp, setNewInvMrp] = useState('450');
+  const [newInvPrice, setNewInvPrice] = useState('400');
+  const [newInvExpiry, setNewInvExpiry] = useState('2027-12-31');
+  const [submittingInventory, setSubmittingInventory] = useState(false);
+
+  // Load Portal Data
+  const loadPortalData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      // 1. Try to load profile (if approved)
+      try {
+        const prof = await marketplaceService.getSellerProfile();
+        setProfile(prof);
+      } catch (err: any) {
+        setProfile(null);
+      }
+
+      // 2. Try to load application
+      try {
+        const app = await marketplaceService.getMySellerApplication();
+        setApplication(app);
+      } catch (err: any) {
+        setApplication(null);
+      }
+
+      // 3. Load catalog products (for inventory creation)
+      try {
+        const prods = await marketplaceService.getProducts();
+        setCatalogProducts(prods);
+        if (prods.length > 0) setNewInvProductId(prods[0].id);
+      } catch (e) {
+        // ignore
+      }
+
+      // 4. If approved or active seller, load operational data
+      if (user?.role === 'ROLE_SELLER' || profile?.active) {
+        const [inv, requests, quotes] = await Promise.allSettled([
+          marketplaceService.getSellerInventory(),
+          marketplaceService.getSellerMatchedRequests(),
+          marketplaceService.getSellerQuotations(),
+        ]);
+
+        if (inv.status === 'fulfilled') setInventory(inv.value);
+        if (requests.status === 'fulfilled') setMatchedRequests(requests.value);
+        if (quotes.status === 'fulfilled') setSellerQuotes(quotes.value);
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.message || err.message || 'Error loading seller data.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPortalData();
+  }, [user]);
+
+  // Handle Application Submission
+  const handleApply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!licenseFile) {
+      alert('Please select a license document file to upload.');
+      return;
+    }
+    setSubmittingApp(true);
+    try {
+      const app = await marketplaceService.applyAsSeller({
+        businessName,
+        tradeLicenseNumber,
+        gstin: gstin.trim() || undefined,
+        storeAddress,
+        district,
+        taluka,
+        pincode,
+        latitude: parseFloat(latitude),
+        longitude: parseFloat(longitude),
+        supportsDelivery,
+        deliveryRadiusKm: parseFloat(deliveryRadiusKm),
+      });
+
+      // Upload license document
+      const formData = new FormData();
+      formData.append('file', licenseFile);
+      formData.append('licenseType', licenseType);
+      formData.append('licenseNumber', licenseNumber || tradeLicenseNumber);
+      formData.append('issuingAuthority', issuingAuthority);
+      formData.append('validTo', validTo);
+
+      await marketplaceService.uploadSellerLicense(app.id, formData);
+
+      setSuccessMessage('Seller onboarding application submitted successfully! It is now pending admin review.');
+      loadPortalData();
+    } catch (err: any) {
+      alert(err.response?.data?.message || err.message || 'Failed to submit application.');
+    } finally {
+      setSubmittingApp(false);
+    }
+  };
+
+  // Handle Adding Inventory
+  const handleAddInventory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newInvProductId) return;
+    setSubmittingInventory(true);
+    try {
+      await marketplaceService.addInventoryItem({
+        productId: Number(newInvProductId),
+        batchNumber: newInvBatch,
+        stockQuantity: parseInt(newInvStock, 10),
+        unitOfMeasure: newInvUom,
+        mrpInr: parseFloat(newInvMrp),
+        sellingPriceInr: parseFloat(newInvPrice),
+        expiryDate: newInvExpiry || undefined,
+      });
+      setShowAddInventoryModal(false);
+      setSuccessMessage('Inventory item added successfully.');
+      const updatedInv = await marketplaceService.getSellerInventory();
+      setInventory(updatedInv);
+    } catch (err: any) {
+      alert(err.response?.data?.message || err.message || 'Failed to add inventory.');
+    } finally {
+      setSubmittingInventory(false);
+    }
+  };
+
+  // Handle Stock Update (+/-)
+  const handleStockUpdate = async (item: SellerInventoryItem, adjustment: number) => {
+    try {
+      const updated = await marketplaceService.updateStock(item.id, adjustment);
+      setInventory((prev) => prev.map((i) => (i.id === item.id ? updated : i)));
+      setSuccessMessage(`Stock updated for ${item.productName}.`);
+    } catch (err: any) {
+      alert(err.response?.data?.message || err.message || 'Failed to update stock.');
+    }
+  };
+
+  // Handle Responding to Match
+  const handleRespondMatch = async (reqId: number, response: 'INTERESTED' | 'DECLINED') => {
+    try {
+      await marketplaceService.respondToMatch(reqId, response);
+      setSuccessMessage(`Marked response as ${response}.`);
+      loadPortalData();
+    } catch (err: any) {
+      alert(err.response?.data?.message || err.message || 'Failed to respond to request.');
+    }
+  };
+
+  // Handle Viewing Consented Details
+  const handleViewConsented = async (reqId: number) => {
+    try {
+      const details = await marketplaceService.getConsentedDetails(reqId);
+      setSelectedRequestDetails(details);
+    } catch (err: any) {
+      alert(err.response?.data?.message || err.message || 'Failed to fetch consented details.');
+    }
+  };
+
+  // Open Quotation Modal
+  const handleOpenQuotation = (request: any) => {
+    setTargetRequest(request);
+    setQuotationNotes('');
+    // default quote item if inventory available
+    if (inventory.length > 0) {
+      const first = inventory[0];
+      setQuoteItems([
+        {
+          sellerInventoryId: first.id,
+          productId: first.productId,
+          quantity: 1,
+          unitPrice: first.sellingPriceInr,
+          hsnCode: '3808',
+          notes: 'Standard protective treatment pack',
+        },
+      ]);
+    } else {
+      setQuoteItems([]);
+    }
+    setShowQuotationModal(true);
+  };
+
+  // Submit Quotation Draft & Submit to Farmer
+  const handleSubmitQuotation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!targetRequest || quoteItems.length === 0) return;
+    setSubmittingQuote(true);
+    try {
+      // 1. Create draft
+      const quotation = await marketplaceService.createQuotationDraft({
+        treatmentRequestId: targetRequest.treatmentRequestId || targetRequest.id,
+        farmerUserId: targetRequest.farmerUserId || 1,
+        notes: quotationNotes.trim() || undefined,
+        items: quoteItems.map((item) => ({
+          sellerInventoryId: item.sellerInventoryId,
+          productId: item.productId,
+          quantity: item.quantity,
+          unitPrice: Math.round(item.unitPrice * 100), // convert to paise
+          hsnCode: item.hsnCode,
+          notes: item.notes,
+        })),
+      });
+
+      // 2. Submit to farmer
+      await marketplaceService.submitQuotation(quotation.id);
+
+      setShowQuotationModal(false);
+      setSuccessMessage('Quotation submitted successfully to the farmer with real-time tax calculation.');
+      loadPortalData();
+    } catch (err: any) {
+      alert(err.response?.data?.message || err.message || 'Failed to submit quotation.');
+    } finally {
+      setSubmittingQuote(false);
+    }
+  };
+
+  const isApproved = profile?.active || application?.status === 'APPROVED';
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
+      {/* Top Banner */}
+      <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-emerald-100 text-emerald-800 rounded-lg">
+              <Store className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">
+                {profile?.storeName || application?.businessName || t('sellerPortal') || 'Agri-Dealer Seller Portal'}
+              </h1>
+              <p className="text-gray-500 text-sm mt-0.5">
+                {isApproved
+                  ? `Licensed Agri-Input Supplier • District: ${profile?.district || application?.district || 'Pune'} • GSTIN: ${profile?.gstin || application?.gstin || 'Registered'}`
+                  : 'Register and manage your certified agri-input business on PomeShield'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {application && (
+            <span
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold ${
+                application.status === 'APPROVED'
+                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                  : application.status === 'REJECTED'
+                  ? 'bg-red-100 text-red-800 border border-red-300'
+                  : 'bg-amber-100 text-amber-800 border border-amber-300'
+              }`}
+            >
+              Application Status: {application.status}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={loadPortalData}
+            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition"
+            title="Refresh"
+          >
+            <RefreshCw className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      {successMessage && (
+        <div className="p-4 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-lg flex items-center justify-between text-sm">
+          <div className="flex items-center gap-2">
+            <CheckCircle className="w-5 h-5 text-emerald-600" />
+            <span>{successMessage}</span>
+          </div>
+          <button type="button" onClick={() => setSuccessMessage(null)} className="text-emerald-700 hover:text-emerald-900">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Main Content */}
+      {loading ? (
+        <div className="p-16 text-center text-gray-500">
+          <RefreshCw className="w-8 h-8 mx-auto animate-spin text-emerald-600 mb-3" />
+          <p>Loading seller portal...</p>
+        </div>
+      ) : !isApproved && !application ? (
+        /* Onboarding Registration Form */
+        <div className="bg-white rounded-xl border border-gray-200 p-8 shadow-sm max-w-3xl mx-auto space-y-6">
+          <div className="border-b pb-4">
+            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+              <ShieldCheck className="w-6 h-6 text-emerald-600" />
+              Apply for Certified Agri-Input Dealer Account
+            </h2>
+            <p className="text-sm text-gray-500 mt-1">
+              Provide your government trade license, mandatory seed/pesticide retail authorization, and store location
+              to receive matched farmer treatment requests.
+            </p>
+          </div>
+
+          <form onSubmit={handleApply} className="space-y-5 text-sm">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Business / Store Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="e.g. Kisan Seva Kendra"
+                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Trade License Number *</label>
+                <input
+                  type="text"
+                  required
+                  value={tradeLicenseNumber}
+                  onChange={(e) => setTradeLicenseNumber(e.target.value)}
+                  placeholder="e.g. TL-MH-2024-998"
+                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  GSTIN (15-character statutory GST code)
+                </label>
+                <input
+                  type="text"
+                  maxLength={15}
+                  value={gstin}
+                  onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                  placeholder="e.g. 27AAAAA0000A1Z5"
+                  className="w-full px-3 py-2 border rounded-lg font-mono uppercase focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">District *</label>
+                <input
+                  type="text"
+                  required
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                  placeholder="e.g. Pune, Solapur, Nashik"
+                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Taluka / Sub-district *</label>
+                <input
+                  type="text"
+                  required
+                  value={taluka}
+                  onChange={(e) => setTaluka(e.target.value)}
+                  placeholder="e.g. Baramati, Indapur"
+                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Pincode (6 digits) *</label>
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value)}
+                  placeholder="e.g. 413102"
+                  className="w-full px-3 py-2 border rounded-lg font-mono focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">Physical Store Address *</label>
+              <textarea
+                rows={2}
+                required
+                value={storeAddress}
+                onChange={(e) => setStoreAddress(e.target.value)}
+                placeholder="Full street address of your retail outlet"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex items-center gap-2 pt-4">
+                <input
+                  type="checkbox"
+                  id="delivCheck"
+                  checked={supportsDelivery}
+                  onChange={(e) => setSupportsDelivery(e.target.checked)}
+                  className="w-4 h-4 text-emerald-600 rounded"
+                />
+                <label htmlFor="delivCheck" className="text-xs font-medium text-gray-800">
+                  Offers Farm Delivery to Orchard
+                </label>
+              </div>
+
+              {supportsDelivery && (
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">Delivery Radius (km)</label>
+                  <input
+                    type="number"
+                    value={deliveryRadiusKm}
+                    onChange={(e) => setDeliveryRadiusKm(e.target.value)}
+                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* License Upload Section */}
+            <div className="p-4 bg-emerald-50/50 border border-emerald-200 rounded-lg space-y-3">
+              <h3 className="text-xs font-bold text-emerald-900 uppercase tracking-wider flex items-center gap-1.5">
+                <FileCheck className="w-4 h-4 text-emerald-700" />
+                Upload Agriculture License Document *
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">License Type</label>
+                  <select
+                    value={licenseType}
+                    onChange={(e) => setLicenseType(e.target.value)}
+                    className="w-full px-3 py-2 border rounded bg-white text-xs"
+                  >
+                    <option value="PESTICIDE_RETAIL">Pesticide Retail License</option>
+                    <option value="FERTILIZER_SALE">Fertilizer Dealership</option>
+                    <option value="SEED_SALE">Seed License</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Issuing Authority</label>
+                  <input
+                    type="text"
+                    value={issuingAuthority}
+                    onChange={(e) => setIssuingAuthority(e.target.value)}
+                    className="w-full px-3 py-2 border rounded text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Valid Until</label>
+                  <input
+                    type="date"
+                    value={validTo}
+                    onChange={(e) => setValidTo(e.target.value)}
+                    className="w-full px-3 py-2 border rounded text-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1">
+                  Document File (PDF, PNG, JPG - max 10MB) *
+                </label>
+                <input
+                  type="file"
+                  required
+                  accept=".pdf,.png,.jpg,.jpeg"
+                  onChange={(e) => setLicenseFile(e.target.files ? e.target.files[0] : null)}
+                  className="w-full text-xs text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={submittingApp}
+              className="w-full py-2.5 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 disabled:opacity-50 transition"
+            >
+              {submittingApp ? 'Submitting Application...' : 'Submit Seller Application'}
+            </button>
+          </form>
+        </div>
+      ) : !isApproved && application?.status === 'SUBMITTED' ? (
+        /* Pending Review Screen */
+        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center max-w-xl mx-auto space-y-4">
+          <Clock className="w-16 h-16 text-amber-500 mx-auto" />
+          <h2 className="text-xl font-bold text-gray-900">Application Under Verification</h2>
+          <p className="text-sm text-gray-600">
+            Your application for <strong>{application.businessName}</strong> (License: {application.tradeLicenseNumber}) has
+            been received and is currently being verified by PomeShield agronomist administrators.
+          </p>
+          <div className="p-3 bg-amber-50 text-amber-800 rounded-lg text-xs">
+            District: {application.district} • Taluka: {application.taluka}
+          </div>
+        </div>
+      ) : (
+        /* Approved Seller Operations Portal */
+        <div className="space-y-6">
+          {/* Navigation Tabs */}
+          <div className="flex border-b border-gray-200 space-x-6">
+            <button
+              type="button"
+              onClick={() => setActiveTab('requests')}
+              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition ${
+                activeTab === 'requests'
+                  ? 'border-emerald-600 text-emerald-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <FileText className="w-4 h-4" />
+              Matched Farmer Requests ({matchedRequests.length})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('quotations')}
+              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition ${
+                activeTab === 'quotations'
+                  ? 'border-emerald-600 text-emerald-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <Send className="w-4 h-4" />
+              Active Quotations ({sellerQuotes.length})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('inventory')}
+              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition ${
+                activeTab === 'inventory'
+                  ? 'border-emerald-600 text-emerald-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <Package className="w-4 h-4" />
+              Store Inventory ({inventory.length})
+            </button>
+          </div>
+
+          {/* Tab 1: Matched Requests */}
+          {activeTab === 'requests' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-gray-900">Treatment Requests Matched to Your District</h3>
+                <span className="text-xs text-gray-500">
+                  Farmers who have broadcast treatment requests for pomegranate diseases
+                </span>
+              </div>
+
+              {matchedRequests.length === 0 ? (
+                <div className="p-12 bg-white rounded-xl border border-gray-200 text-center text-gray-500">
+                  <FileText className="w-12 h-12 text-gray-300 mx-auto mb-2" />
+                  <p>No active farmer requests matching your service area currently.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {matchedRequests.map((req) => (
+                    <div key={req.treatmentRequestId || req.id} className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          {req.requestNumber || `REQ-${req.id}`}
+                        </span>
+                        <span className="text-xs text-gray-500">
+                          Match: {req.matchStatus || 'MATCHED'}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h4 className="font-semibold text-gray-900 text-sm">
+                          {req.diseaseName || 'Pomegranate Health Request'}
+                        </h4>
+                        <p className="text-xs text-gray-600 mt-1">
+                          Taluka: {req.farmerTaluka || req.taluka || 'Local'} • District: {req.farmerDistrict || req.district}
+                        </p>
+                        {req.farmerNotes && (
+                          <p className="text-xs text-gray-500 italic mt-1 bg-gray-50 p-2 rounded">
+                            "{req.farmerNotes}"
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-gray-100 gap-2">
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleRespondMatch(req.treatmentRequestId || req.id, 'INTERESTED')}
+                            className="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded text-xs font-semibold transition"
+                          >
+                            Interested
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRespondMatch(req.treatmentRequestId || req.id, 'DECLINED')}
+                            className="px-3 py-1.5 bg-gray-50 text-gray-600 hover:bg-gray-100 rounded text-xs font-semibold transition"
+                          >
+                            Decline
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleOpenQuotation(req)}
+                          className="px-3.5 py-1.5 bg-emerald-600 text-white rounded text-xs font-semibold hover:bg-emerald-700 transition flex items-center gap-1"
+                        >
+                          Send Quote <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Tab 2: Active Quotations */}
+          {activeTab === 'quotations' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-gray-900">Your Submitted Quotations</h3>
+                <span className="text-xs text-gray-500">Track and revise quotations submitted to farmers</span>
+              </div>
+
+              {sellerQuotes.length === 0 ? (
+                <div className="p-12 bg-white rounded-xl border border-gray-200 text-center text-gray-500">
+                  <Send className="w-12 h-12 text-gray-300 mx-auto mb-2" />
+                  <p>No quotations submitted yet.</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {sellerQuotes.map((q) => (
+                    <div key={q.id} className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold text-gray-900 text-sm">{q.quotationNumber}</span>
+                          <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                            q.status === 'ACCEPTED'
+                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                              : q.status === 'SUBMITTED'
+                              ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                              : 'bg-gray-100 text-gray-700'
+                          }`}>
+                            {q.status}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1">
+                          Items: {q.activeRevision?.items?.length || 0} • Created: {new Date(q.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        <div className="text-right">
+                          <span className="text-xs text-gray-400 block">Total Quoted</span>
+                          <span className="font-mono font-bold text-gray-900 text-base">
+                            ₹{((q.activeRevision?.totalAmountInPaise || 0) / 100).toFixed(2)}
+                          </span>
+                        </div>
+
+                        {q.status === 'SUBMITTED' && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await marketplaceService.withdrawQuotation(q.id);
+                                setSuccessMessage('Quotation withdrawn.');
+                                loadPortalData();
+                              } catch (e: any) {
+                                alert(e.message || 'Withdraw failed');
+                              }
+                            }}
+                            className="px-3 py-1.5 border border-red-300 text-red-600 rounded text-xs hover:bg-red-50 font-medium"
+                          >
+                            Withdraw
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Tab 3: Store Inventory */}
+          {activeTab === 'inventory' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-bold text-gray-900">Agri-Chemical & Fertilizer Inventory</h3>
+                  <p className="text-xs text-gray-500">Manage stock quantities, MRPs, and active batches</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAddInventoryModal(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 shadow-sm transition"
+                >
+                  <Plus className="w-4 h-4" /> Add Inventory Item
+                </button>
+              </div>
+
+              {inventory.length === 0 ? (
+                <div className="p-12 bg-white rounded-xl border border-gray-200 text-center text-gray-500">
+                  <Package className="w-12 h-12 text-gray-300 mx-auto mb-2" />
+                  <p>Your store inventory is empty. Add products from the catalog to start quoting.</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto border border-gray-200 rounded-xl bg-white shadow-sm">
+                  <table className="min-w-full divide-y divide-gray-200 text-xs">
+                    <thead className="bg-gray-50 text-gray-600 font-semibold">
+                      <tr>
+                        <th className="px-4 py-3 text-left">Product</th>
+                        <th className="px-4 py-3 text-left">Batch #</th>
+                        <th className="px-4 py-3 text-right">Stock</th>
+                        <th className="px-4 py-3 text-right">MRP</th>
+                        <th className="px-4 py-3 text-right">Selling Price</th>
+                        <th className="px-4 py-3 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {inventory.map((item) => (
+                        <tr key={item.id} className="hover:bg-gray-50">
+                          <td className="px-4 py-3 font-semibold text-gray-900">{item.productName}</td>
+                          <td className="px-4 py-3 font-mono text-gray-600">{item.batchNumber || '-'}</td>
+                          <td className="px-4 py-3 text-right">
+                            <span
+                              className={`font-bold ${
+                                item.stockQuantity < 10 ? 'text-red-600' : 'text-gray-900'
+                              }`}
+                            >
+                              {item.stockQuantity} {item.unitOfMeasure}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right font-mono text-gray-500">₹{item.mrpInr.toFixed(2)}</td>
+                          <td className="px-4 py-3 text-right font-mono font-bold text-emerald-700">
+                            ₹{item.sellingPriceInr.toFixed(2)}
+                          </td>
+                          <td className="px-4 py-3 text-right space-x-2">
+                            <button
+                              type="button"
+                              onClick={() => handleStockUpdate(item, item.stockQuantity + 10)}
+                              className="px-2 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded text-[11px] font-semibold"
+                            >
+                              +10 Stock
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleStockUpdate(item, Math.max(0, item.stockQuantity - 10))}
+                              className="px-2 py-1 bg-red-50 text-red-700 hover:bg-red-100 rounded text-[11px] font-semibold"
+                            >
+                              -10
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Add Inventory Modal */}
+      {showAddInventoryModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b">
+              <h3 className="font-bold text-gray-900 text-base">Add Product to Store Inventory</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddInventoryModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddInventory} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-medium text-gray-700 mb-1">Select Catalog Product *</label>
+                <select
+                  required
+                  value={newInvProductId}
+                  onChange={(e) => setNewInvProductId(Number(e.target.value))}
+                  className="w-full px-3 py-2 border rounded bg-white text-xs"
+                >
+                  {catalogProducts.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.brandName})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-medium text-gray-700 mb-1">Batch Number *</label>
+                  <input
+                    type="text"
+                    required
+                    value={newInvBatch}
+                    onChange={(e) => setNewInvBatch(e.target.value)}
+                    placeholder="e.g. BT-991"
+                    className="w-full px-3 py-2 border rounded text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium text-gray-700 mb-1">Stock Quantity *</label>
+                  <input
+                    type="number"
+                    required
+                    value={newInvStock}
+                    onChange={(e) => setNewInvStock(e.target.value)}
+                    className="w-full px-3 py-2 border rounded text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium text-gray-700 mb-1">Unit of Measure</label>
+                  <select
+                    value={newInvUom}
+                    onChange={(e) => setNewInvUom(e.target.value)}
+                    className="w-full px-3 py-2 border rounded bg-white text-xs"
+                  >
+                    <option value="LITRE">Litre (L)</option>
+                    <option value="KG">Kilogram (kg)</option>
+                    <option value="GRAM">Gram (g)</option>
+                    <option value="PACKET">Packet</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-medium text-gray-700 mb-1">Expiry Date</label>
+                  <input
+                    type="date"
+                    value={newInvExpiry}
+                    onChange={(e) => setNewInvExpiry(e.target.value)}
+                    className="w-full px-3 py-2 border rounded text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium text-gray-700 mb-1">MRP (₹) *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    required
+                    value={newInvMrp}
+                    onChange={(e) => setNewInvMrp(e.target.value)}
+                    className="w-full px-3 py-2 border rounded text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium text-gray-700 mb-1">Selling Price (₹) *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    required
+                    value={newInvPrice}
+                    onChange={(e) => setNewInvPrice(e.target.value)}
+                    className="w-full px-3 py-2 border rounded text-xs font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t">
+                <button
+                  type="button"
+                  onClick={() => setShowAddInventoryModal(false)}
+                  className="px-3 py-1.5 text-gray-600 hover:text-gray-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingInventory}
+                  className="px-4 py-1.5 bg-emerald-600 text-white rounded font-semibold hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  {submittingInventory ? 'Saving...' : 'Add to Inventory'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Send Quotation Modal */}
+      {showQuotationModal && targetRequest && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl max-w-2xl w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-2 border-b">
+              <div>
+                <h3 className="font-bold text-gray-900 text-base">Prepare & Submit Quotation</h3>
+                <p className="text-xs text-gray-500">
+                  Target: {targetRequest.requestNumber || `REQ-${targetRequest.id}`} ({targetRequest.diseaseName || 'Treatment'})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowQuotationModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitQuotation} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-medium text-gray-700 mb-1">Quotation Notes / Guidance for Farmer</label>
+                <textarea
+                  rows={2}
+                  value={quotationNotes}
+                  onChange={(e) => setQuotationNotes(e.target.value)}
+                  placeholder="e.g. Recommended application in morning or evening. Includes delivery to farm gate."
+                  className="w-full px-3 py-2 border rounded text-xs focus:ring-1 focus:ring-emerald-500"
+                />
+              </div>
+
+              {/* Items List */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-semibold text-gray-800 text-xs">Items Included in Quotation</h4>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (inventory.length > 0) {
+                        const first = inventory[0];
+                        setQuoteItems([
+                          ...quoteItems,
+                          {
+                            sellerInventoryId: first.id,
+                            productId: first.productId,
+                            quantity: 1,
+                            unitPrice: first.sellingPriceInr,
+                            hsnCode: '3808',
+                            notes: '',
+                          },
+                        ]);
+                      }
+                    }}
+                    className="text-xs text-emerald-600 font-semibold hover:text-emerald-700"
+                  >
+                    + Add Item
+                  </button>
+                </div>
+
+                {quoteItems.map((item, idx) => (
+                  <div key={idx} className="p-3 bg-gray-50 border rounded-lg space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div className="sm:col-span-2">
+                        <label className="block text-[11px] text-gray-600 mb-0.5">Inventory Item</label>
+                        <select
+                          value={item.sellerInventoryId}
+                          onChange={(e) => {
+                            const selectedInv = inventory.find((i) => i.id === Number(e.target.value));
+                            if (selectedInv) {
+                              const updated = [...quoteItems];
+                              updated[idx].sellerInventoryId = selectedInv.id;
+                              updated[idx].productId = selectedInv.productId;
+                              updated[idx].unitPrice = selectedInv.sellingPriceInr;
+                              setQuoteItems(updated);
+                            }
+                          }}
+                          className="w-full px-2 py-1.5 border rounded bg-white text-xs"
+                        >
+                          {inventory.map((inv) => (
+                            <option key={inv.id} value={inv.id}>
+                              {inv.productName} (Stock: {inv.stockQuantity})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-gray-600 mb-0.5">HSN Code</label>
+                        <input
+                          type="text"
+                          value={item.hsnCode}
+                          onChange={(e) => {
+                            const updated = [...quoteItems];
+                            updated[idx].hsnCode = e.target.value;
+                            setQuoteItems(updated);
+                          }}
+                          className="w-full px-2 py-1.5 border rounded text-xs font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 items-end">
+                      <div>
+                        <label className="block text-[11px] text-gray-600 mb-0.5">Quantity</label>
+                        <input
+                          type="number"
+                          min="1"
+                          value={item.quantity}
+                          onChange={(e) => {
+                            const updated = [...quoteItems];
+                            updated[idx].quantity = Math.max(1, parseInt(e.target.value, 10) || 1);
+                            setQuoteItems(updated);
+                          }}
+                          className="w-full px-2 py-1.5 border rounded text-xs"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-gray-600 mb-0.5">Unit Price (₹)</label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={item.unitPrice}
+                          onChange={(e) => {
+                            const updated = [...quoteItems];
+                            updated[idx].unitPrice = parseFloat(e.target.value) || 0;
+                            setQuoteItems(updated);
+                          }}
+                          className="w-full px-2 py-1.5 border rounded text-xs font-mono"
+                        />
+                      </div>
+
+                      <div className="flex justify-end pb-1">
+                        <button
+                          type="button"
+                          onClick={() => setQuoteItems(quoteItems.filter((_, i) => i !== idx))}
+                          className="text-red-500 hover:text-red-700 text-xs font-medium"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-3 bg-emerald-50 rounded text-xs text-emerald-800">
+                Note: Exact statutory CGST/SGST/UTGST/IGST amounts will be calculated and persisted automatically by
+                the backend tax engine based on the buyer and seller jurisdiction match.
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t">
+                <button
+                  type="button"
+                  onClick={() => setShowQuotationModal(false)}
+                  className="px-3 py-1.5 text-gray-600 hover:text-gray-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingQuote || quoteItems.length === 0}
+                  className="px-4 py-1.5 bg-emerald-600 text-white rounded font-semibold hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  {submittingQuote ? 'Submitting...' : 'Submit Quotation to Farmer'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
