@@ -1,7 +1,9 @@
 package com.pomegranate.backend.service;
 
+import com.pomegranate.backend.dto.request.ChangePasswordRequest;
 import com.pomegranate.backend.dto.request.LoginRequest;
 import com.pomegranate.backend.dto.request.RegisterRequest;
+import com.pomegranate.backend.dto.request.UpdateProfileRequest;
 import com.pomegranate.backend.dto.response.AuthResponse;
 import com.pomegranate.backend.dto.response.UserProfileResponse;
 import com.pomegranate.backend.entity.Role;
@@ -89,5 +91,41 @@ public class AuthService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("User profile not found for: " + username));
         return UserProfileResponse.fromEntity(user);
+    }
+
+    @Transactional
+    public UserProfileResponse updateCurrentUserProfile(String username, UpdateProfileRequest request) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
+
+        if (request.getFullName() != null && !request.getFullName().isBlank()) {
+            user.setFullName(request.getFullName().trim());
+        }
+        if (request.getPhoneNumber() != null) {
+            user.setPhoneNumber(request.getPhoneNumber().trim());
+        }
+        if (request.getPreferredLanguage() != null && !request.getPreferredLanguage().isBlank()) {
+            user.setPreferredLanguage(request.getPreferredLanguage().trim());
+        }
+
+        User updatedUser = userRepository.save(user);
+        return UserProfileResponse.fromEntity(updatedUser);
+    }
+
+    @Transactional
+    public void changePassword(String username, ChangePasswordRequest request) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
+
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
+            throw new BadRequestException("Current password does not match existing password");
+        }
+
+        if (request.getCurrentPassword().equals(request.getNewPassword())) {
+            throw new BadRequestException("New password cannot be the same as current password");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
     }
 }

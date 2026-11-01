@@ -16,6 +16,7 @@ import {
   Package,
   Store,
   ShieldCheck,
+  User,
 } from 'lucide-react';
 
 export interface NavItemConfig {
@@ -81,6 +82,13 @@ export const APP_NAVIGATION_ITEMS: NavItemConfig[] = [
     to: '/orders',
     labelKey: 'myOrders',
     icon: Package,
+    authRequired: true,
+  },
+  {
+    key: 'profile',
+    to: '/profile',
+    labelKey: 'myProfile',
+    icon: User,
     authRequired: true,
   },
   {

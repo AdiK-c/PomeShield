@@ -119,6 +119,24 @@ export const authApi = {
     const res = await apiClient.get<UserProfile>('/auth/me');
     return res.data;
   },
+
+  updateMe: async (payload: {
+    fullName?: string;
+    phoneNumber?: string;
+    preferredLanguage?: string;
+  }): Promise<UserProfile> => {
+    const res = await apiClient.put<UserProfile>('/auth/me', payload);
+    return res.data;
+  },
+
+  changePassword: async (payload: {
+    currentPassword?: string;
+    oldPassword?: string;
+    newPassword?: string;
+  }): Promise<{ message: string; success: boolean }> => {
+    const res = await apiClient.post<{ message: string; success: boolean }>('/auth/change-password', payload);
+    return res.data;
+  },
 };
 
 // 2. Scan & Diagnosis APIs

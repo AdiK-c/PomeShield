@@ -1,7 +1,8 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { LogOut } from 'lucide-react';
+import { LogOut, User } from 'lucide-react';
 
 interface UserProfileProps {
   onLogout?: () => void;
@@ -62,8 +63,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({ onLogout, className, s
         ...style,
       }}
     >
-      <div
+      <Link
+        to="/profile"
         className="app-user-meta"
+        title={`${displayName} - ${t('myProfile') || 'View Profile'}`}
         style={{
           display: 'flex',
           flexDirection: 'column',
@@ -71,10 +74,11 @@ export const UserProfile: React.FC<UserProfileProps> = ({ onLogout, className, s
           lineHeight: 1.2,
           maxWidth: '140px',
           minWidth: 0,
+          textDecoration: 'none',
+          cursor: 'pointer',
         }}
       >
         <span
-          title={displayName}
           style={{
             fontSize: '0.825rem',
             fontWeight: 600,
@@ -88,7 +92,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({ onLogout, className, s
           {displayName}
         </span>
         <span
-          title={roleMeta.label}
           style={{
             fontSize: '0.675rem',
             color: roleMeta.color,
@@ -102,7 +105,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ onLogout, className, s
         >
           {roleMeta.label}
         </span>
-      </div>
+      </Link>
 
       <button
         type="button"

@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -119,5 +120,105 @@ class AuthControllerIntegrationTest {
     void testGetProfileUnauthorized() throws Exception {
         mockMvc.perform(get("/api/v1/auth/me"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Should successfully update current user profile via PUT /api/v1/auth/me")
+    void testUpdateProfileSuccess() throws Exception {
+        String tempUser = "temp_prof_" + System.currentTimeMillis();
+        RegisterRequest regReq = new RegisterRequest(
+                tempUser,
+                tempUser + "@example.com",
+                "Password123!",
+                "Original Name",
+                "+919822334400",
+                "mr",
+                "ROLE_FARMER"
+        );
+
+        MvcResult regResult = mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(regReq)))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String token = objectMapper.readTree(regResult.getResponse().getContentAsString()).get("token").asText();
+
+        com.pomegranate.backend.dto.request.UpdateProfileRequest updateReq =
+                new com.pomegranate.backend.dto.request.UpdateProfileRequest(
+                        "Updated Full Name",
+                        "+919876543210",
+                        "en"
+                );
+
+        mockMvc.perform(put("/api/v1/auth/me")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("Updated Full Name"))
+                .andExpect(jsonPath("$.phoneNumber").value("+919876543210"))
+                .andExpect(jsonPath("$.preferredLanguage").value("en"));
+    }
+
+    @Test
+    @DisplayName("Should change password successfully via POST /api/v1/auth/change-password")
+    void testChangePasswordSuccessAndValidation() throws Exception {
+        // Register a temporary user to change password
+        String tempUser = "temp_user_pwd_" + System.currentTimeMillis();
+        RegisterRequest req = new RegisterRequest(
+                tempUser,
+                tempUser + "@example.com",
+                "OldPassword123!",
+                "Temp Farmer",
+                "+919822334455",
+                "mr",
+                "ROLE_FARMER"
+        );
+        MvcResult regRes = mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String token = objectMapper.readTree(regRes.getResponse().getContentAsString()).get("token").asText();
+
+        // 1. Reject invalid current password
+        com.pomegranate.backend.dto.request.ChangePasswordRequest badOldReq =
+                new com.pomegranate.backend.dto.request.ChangePasswordRequest("WrongOldPass123!", "NewPassword456!");
+        mockMvc.perform(post("/api/v1/auth/change-password")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(badOldReq)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Current password does not match existing password"));
+
+        // 2. Reject same password
+        com.pomegranate.backend.dto.request.ChangePasswordRequest samePassReq =
+                new com.pomegranate.backend.dto.request.ChangePasswordRequest("OldPassword123!", "OldPassword123!");
+        mockMvc.perform(post("/api/v1/auth/change-password")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(samePassReq)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("New password cannot be the same as current password"));
+
+        // 3. Successfully change password
+        com.pomegranate.backend.dto.request.ChangePasswordRequest validChange =
+                new com.pomegranate.backend.dto.request.ChangePasswordRequest("OldPassword123!", "NewPassword456!");
+        mockMvc.perform(post("/api/v1/auth/change-password")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(validChange)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Password changed successfully"));
+
+        // 4. Verify login with new password succeeds
+        LoginRequest newLogin = new LoginRequest(tempUser, "NewPassword456!");
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(newLogin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isString());
     }
 }

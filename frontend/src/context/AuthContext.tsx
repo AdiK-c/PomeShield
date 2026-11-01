@@ -19,6 +19,12 @@ interface AuthContextType {
     phoneNumber?: string;
     preferredLanguage?: string;
   }) => Promise<void>;
+  updateProfile: (payload: {
+    fullName?: string;
+    phoneNumber?: string;
+    preferredLanguage?: string;
+  }) => Promise<UserProfile>;
+  refreshProfile: () => Promise<UserProfile>;
   logout: () => void;
 }
 
@@ -103,6 +109,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const updateProfile = async (payload: {
+    fullName?: string;
+    phoneNumber?: string;
+    preferredLanguage?: string;
+  }): Promise<UserProfile> => {
+    const updated = await authApi.updateMe(payload);
+    setUser(updated);
+    localStorage.setItem('pome_auth_user', JSON.stringify(updated));
+    return updated;
+  };
+
+  const refreshProfile = async (): Promise<UserProfile> => {
+    const profile = await authApi.getMe();
+    setUser(profile);
+    localStorage.setItem('pome_auth_user', JSON.stringify(profile));
+    return profile;
+  };
+
   const logout = () => {
     setToken(null);
     setUser(null);
@@ -127,6 +151,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAdmin,
         login,
         register,
+        updateProfile,
+        refreshProfile,
         logout,
       }}
     >

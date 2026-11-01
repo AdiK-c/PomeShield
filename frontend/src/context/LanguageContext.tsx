@@ -172,6 +172,42 @@ export const translations: Translations = {
 
   finalCtaTitle: { en: 'See the Signs Before Disease Destroys the Harvest', mr: 'रोग वाढण्यापूर्वीच वेळीच उपाययोजना करा' },
   finalCtaSubtitle: { en: 'Join pomegranate growers and agricultural experts using reliable crop health screening.', mr: 'पारदर्शक आणि विश्वासार्ह डाळिंब रोग मार्गदर्शन प्रणालीचा वापर करा.' },
+
+  // Profile Page
+  myProfile: { en: 'Farmer Profile', mr: 'शेतकरी प्रोफाइल' },
+  profileSub: {
+    en: 'Manage your personal details, pomegranate orchard specifications, and account security',
+    mr: 'तुमची वैयक्तिक माहिती, डाळिंब बाग तपशील आणि खाते सुरक्षा व्यवस्थापित करा',
+  },
+  personalInfo: { en: 'Personal Information', mr: 'वैयक्तिक माहिती' },
+  farmDetails: { en: 'Pomegranate Orchard Specifications', mr: 'डाळिंब बाग व शेती तपशील' },
+  security: { en: 'Account Security & Password', mr: 'खाते सुरक्षा आणि पासवर्ड' },
+  fullName: { en: 'Full Name', mr: 'पूर्ण नाव' },
+  username: { en: 'Username', mr: 'वापरकर्ता नाव' },
+  email: { en: 'Email Address', mr: 'ईमेल पत्ता' },
+  phoneNumber: { en: 'Phone Number', mr: 'फोन नंबर' },
+  preferredLanguage: { en: 'Preferred Language', mr: 'पसंतीची भाषा' },
+  farmLocation: { en: 'Farm Location (District / Taluka)', mr: 'बागेचे ठिकाण (जिल्हा / तालुका)' },
+  orchardSize: { en: 'Orchard Size (Acres)', mr: 'बागेचे क्षेत्र (एकर)' },
+  variety: { en: 'Pomegranate Variety', mr: 'डाळिंबाची जात' },
+  plantationAge: { en: 'Plantation Age (Years)', mr: 'झाडांचे वय (वर्षे)' },
+  irrigationType: { en: 'Irrigation System', mr: 'सिंचन पद्धती' },
+  currentPassword: { en: 'Current Password', mr: 'सध्याचा पासवर्ड' },
+  newPassword: { en: 'New Password', mr: 'नवीन पासवर्ड' },
+  confirmPassword: { en: 'Confirm New Password', mr: 'नवीन पासवर्डची पुष्टी करा' },
+  saveChanges: { en: 'Save Changes', mr: 'बदल जतन करा' },
+  saving: { en: 'Saving...', mr: 'जतन करत आहे...' },
+  changePasswordBtn: { en: 'Update Password', mr: 'पासवर्ड बदला' },
+  profileUpdated: { en: 'Profile updated successfully!', mr: 'प्रोफाइल यशस्वीरित्या अद्ययावत केली!' },
+  passwordChanged: { en: 'Password updated successfully!', mr: 'पासवर्ड यशस्वीरित्या बदलला!' },
+  farmSaved: { en: 'Farm specifications saved to local profile cache!', mr: 'शेती तपशील प्रोफाइलमध्ये जतन झाले!' },
+  passwordMismatch: { en: 'New passwords do not match', mr: 'नवीन पासवर्ड जुळत नाहीत' },
+  passwordTooShort: { en: 'New password must be at least 8 characters with upper, lower, and digit', mr: 'नवीन पासवर्ड किमान ८ अक्षरांचा असावा (मोठे, लहान अक्षर व अंक)' },
+  statsOverview: { en: 'Orchard Health & Activity Summary', mr: 'बाग आरोग्य आणि क्रियाकलाप सारांश' },
+  totalScans: { en: 'Total Health Scans', mr: 'एकूण आरोग्य तपासण्या' },
+  activeRequests: { en: 'Treatment Requests', mr: 'उपचार विनंत्या' },
+  orderCount: { en: 'Marketplace Orders', mr: 'खरेदी ऑर्डर्स' },
+  memberSince: { en: 'Member Since', mr: 'सदस्यता दिनांक' },
 };
 
 interface LanguageContextType {
