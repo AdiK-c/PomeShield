@@ -9,6 +9,8 @@ import com.pomegranate.backend.exception.UnauthorizedException;
 import com.pomegranate.backend.repository.ExpertReviewRepository;
 import com.pomegranate.backend.repository.ScanRepository;
 import com.pomegranate.backend.repository.UserRepository;
+import com.pomegranate.backend.service.marketplace.NotificationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -32,6 +34,23 @@ public class ScanService {
     private final ExpertReviewRepository expertReviewRepository;
     private final FileStorageService fileStorageService;
     private final AiServiceClient aiServiceClient;
+    private final NotificationService notificationService;
+
+    @Autowired
+    public ScanService(
+            ScanRepository scanRepository,
+            UserRepository userRepository,
+            ExpertReviewRepository expertReviewRepository,
+            FileStorageService fileStorageService,
+            AiServiceClient aiServiceClient,
+            NotificationService notificationService) {
+        this.scanRepository = scanRepository;
+        this.userRepository = userRepository;
+        this.expertReviewRepository = expertReviewRepository;
+        this.fileStorageService = fileStorageService;
+        this.aiServiceClient = aiServiceClient;
+        this.notificationService = notificationService;
+    }
 
     public ScanService(
             ScanRepository scanRepository,
@@ -39,11 +58,7 @@ public class ScanService {
             ExpertReviewRepository expertReviewRepository,
             FileStorageService fileStorageService,
             AiServiceClient aiServiceClient) {
-        this.scanRepository = scanRepository;
-        this.userRepository = userRepository;
-        this.expertReviewRepository = expertReviewRepository;
-        this.fileStorageService = fileStorageService;
-        this.aiServiceClient = aiServiceClient;
+        this(scanRepository, userRepository, expertReviewRepository, fileStorageService, aiServiceClient, null);
     }
 
     @Transactional
@@ -137,6 +152,44 @@ public class ScanService {
         scan.setSeverityResult(severityResult);
 
         Scan savedScan = scanRepository.save(scan);
+
+        if (notificationService != null) {
+            try {
+                String diagnosis = pred.getFinalDiagnosis() != null ? pred.getFinalDiagnosis() : "uncertain";
+                boolean isHealthy = "healthy".equalsIgnoreCase(diagnosis);
+                String category = isHealthy ? "SCAN_RESULT" : "DISEASE_ALERT";
+                String title = isHealthy ? "Scan Result: Healthy Crop" : "Disease Alert: " + diagnosis.replace('_', ' ');
+                String sevGrade = severityResult.getSeverityGrade() != null ? severityResult.getSeverityGrade() : "HEALTHY";
+                String message = String.format("Scan #%d for %s diagnosed as %s (Severity: %s).",
+                        savedScan.getId(),
+                        organType != null ? organType.toLowerCase() : "crop",
+                        diagnosis,
+                        sevGrade);
+
+                notificationService.sendNotification(
+                        user,
+                        "SCAN_COMPLETED",
+                        title,
+                        message,
+                        category,
+                        "/history",
+                        "SCAN",
+                        savedScan.getId()
+                );
+
+                if (Boolean.TRUE.equals(pred.getIsUncertain())) {
+                    notificationService.notifyAdmins(
+                            "EXPERT_REVIEW_FLAGGED",
+                            "Uncertain Scan Flagged for Review",
+                            String.format("Scan #%d by %s flagged for expert review: %s", savedScan.getId(), user.getUsername(), pred.getUncertaintyReason()),
+                            "SCAN",
+                            savedScan.getId()
+                    );
+                }
+            } catch (Exception ex) {
+                log.warn("Non-blocking notification error after scan #{}: {}", savedScan.getId(), ex.getMessage());
+            }
+        }
 
         Long reviewId = null;
         if (Boolean.TRUE.equals(pred.getIsUncertain())) {

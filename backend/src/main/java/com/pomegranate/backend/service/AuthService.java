@@ -12,6 +12,8 @@ import com.pomegranate.backend.exception.BadRequestException;
 import com.pomegranate.backend.exception.ResourceNotFoundException;
 import com.pomegranate.backend.repository.UserRepository;
 import com.pomegranate.backend.security.JwtTokenProvider;
+import com.pomegranate.backend.service.marketplace.NotificationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -28,16 +30,28 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider tokenProvider;
+    private final NotificationService notificationService;
+
+    @Autowired
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            AuthenticationManager authenticationManager,
+            JwtTokenProvider tokenProvider,
+            NotificationService notificationService) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
+        this.tokenProvider = tokenProvider;
+        this.notificationService = notificationService;
+    }
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
             JwtTokenProvider tokenProvider) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.authenticationManager = authenticationManager;
-        this.tokenProvider = tokenProvider;
+        this(userRepository, passwordEncoder, authenticationManager, tokenProvider, null);
     }
 
     @Transactional
@@ -127,5 +141,21 @@ public class AuthService {
 
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
+
+        if (notificationService != null) {
+            try {
+                notificationService.sendNotification(
+                        user,
+                        "PASSWORD_CHANGED",
+                        "Security Alert: Password Changed",
+                        "Your PomeShield account password was changed successfully. If you did not initiate this change, contact support immediately.",
+                        "SECURITY",
+                        "/profile",
+                        "USER",
+                        user.getId()
+                );
+            } catch (Exception ignored) {
+            }
+        }
     }
 }

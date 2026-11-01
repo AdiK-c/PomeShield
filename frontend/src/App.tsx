@@ -22,6 +22,7 @@ import { OrderHistoryPage } from './pages/OrderHistoryPage';
 import { SellerPortalPage } from './pages/SellerPortalPage';
 import { AdminMarketplacePage } from './pages/AdminMarketplacePage';
 import { FarmerProfilePage } from './pages/FarmerProfilePage';
+import { NotificationHistoryPage } from './pages/NotificationHistoryPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export const App: React.FC = () => {
@@ -83,6 +84,14 @@ export const App: React.FC = () => {
                 element={
                   <ProtectedRoute>
                     <FarmerProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/notifications"
+                element={
+                  <ProtectedRoute>
+                    <NotificationHistoryPage />
                   </ProtectedRoute>
                 }
               />

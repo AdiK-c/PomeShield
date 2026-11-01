@@ -9,6 +9,8 @@ import com.pomegranate.backend.repository.ExpertReviewRepository;
 import com.pomegranate.backend.repository.ScanRepository;
 import com.pomegranate.backend.repository.SeverityResultRepository;
 import com.pomegranate.backend.repository.UserRepository;
+import com.pomegranate.backend.service.marketplace.NotificationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,16 +25,28 @@ public class ReviewService {
     private final ScanRepository scanRepository;
     private final UserRepository userRepository;
     private final SeverityResultRepository severityResultRepository;
+    private final NotificationService notificationService;
+
+    @Autowired
+    public ReviewService(
+            ExpertReviewRepository reviewRepository,
+            ScanRepository scanRepository,
+            UserRepository userRepository,
+            SeverityResultRepository severityResultRepository,
+            NotificationService notificationService) {
+        this.reviewRepository = reviewRepository;
+        this.scanRepository = scanRepository;
+        this.userRepository = userRepository;
+        this.severityResultRepository = severityResultRepository;
+        this.notificationService = notificationService;
+    }
 
     public ReviewService(
             ExpertReviewRepository reviewRepository,
             ScanRepository scanRepository,
             UserRepository userRepository,
             SeverityResultRepository severityResultRepository) {
-        this.reviewRepository = reviewRepository;
-        this.scanRepository = scanRepository;
-        this.userRepository = userRepository;
-        this.severityResultRepository = severityResultRepository;
+        this(reviewRepository, scanRepository, userRepository, severityResultRepository, null);
     }
 
     @Transactional(readOnly = true)
@@ -112,6 +126,25 @@ public class ReviewService {
             sev.setNotes(noteSb.toString());
             sev = severityResultRepository.save(sev);
             scan.setSeverityResult(sev);
+        }
+
+        if (notificationService != null && scan != null && scan.getUser() != null) {
+            try {
+                notificationService.sendNotification(
+                        scan.getUser(),
+                        "EXPERT_REVIEW_COMPLETED",
+                        "Expert Review Completed",
+                        String.format("Expert %s reviewed scan #%d. Diagnosis: %s.",
+                                expert.getFullName() != null ? expert.getFullName() : expertUsername,
+                                scan.getId(),
+                                review.getVerifiedDiseaseClass()),
+                        "EXPERT_REVIEW",
+                        "/history",
+                        "SCAN",
+                        scan.getId()
+                );
+            } catch (Exception ignored) {
+            }
         }
 
         return mapToDto(saved);

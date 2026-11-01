@@ -28,6 +28,12 @@ public class MarketplaceNotification {
     @Column(name = "message", nullable = false, columnDefinition = "TEXT")
     private String message;
 
+    @Column(name = "category", length = 50)
+    private String category = "MARKETPLACE";
+
+    @Column(name = "deep_link", length = 500)
+    private String deepLink;
+
     @Column(name = "related_entity_type", length = 100)
     private String relatedEntityType;
 
@@ -62,6 +68,12 @@ public class MarketplaceNotification {
 
     public String getMessage() { return message; }
     public void setMessage(String message) { this.message = message; }
+
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
+
+    public String getDeepLink() { return deepLink; }
+    public void setDeepLink(String deepLink) { this.deepLink = deepLink; }
 
     public String getRelatedEntityType() { return relatedEntityType; }
     public void setRelatedEntityType(String relatedEntityType) { this.relatedEntityType = relatedEntityType; }

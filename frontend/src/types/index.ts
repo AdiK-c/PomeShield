@@ -146,3 +146,61 @@ export interface ApiError {
   requestId?: string;
   details?: string[];
 }
+
+export type NotificationCategory =
+  | 'SYSTEM'
+  | 'SCAN_RESULT'
+  | 'DISEASE_ALERT'
+  | 'TREATMENT'
+  | 'EXPERT_REVIEW'
+  | 'MARKETPLACE'
+  | 'ORDER'
+  | 'PAYMENT'
+  | 'ACCOUNT'
+  | 'SECURITY';
+
+export interface NotificationItem {
+  id: number;
+  userId: number;
+  recipientRole?: string;
+  eventType: string;
+  title: string;
+  message: string;
+  category: NotificationCategory | string;
+  deepLink?: string | null;
+  relatedEntityType?: string | null;
+  relatedEntityId?: number | null;
+  isRead: boolean;
+  createdAt: string;
+  readAt?: string | null;
+}
+
+export interface NotificationPreferences {
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  smsEnabled: boolean;
+  pushEnabled: boolean;
+  scanAlertsEnabled: boolean;
+  treatmentAlertsEnabled: boolean;
+  orderAlertsEnabled: boolean;
+  paymentAlertsEnabled: boolean;
+  systemAlertsEnabled: boolean;
+}
+
+export interface PushSubscriptionPayload {
+  endpoint: string;
+  p256dhKey: string;
+  authKey: string;
+  userAgent?: string;
+}
+
+export interface PagedNotificationsResponse {
+  content: NotificationItem[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+  first: boolean;
+  last: boolean;
+  empty: boolean;
+}

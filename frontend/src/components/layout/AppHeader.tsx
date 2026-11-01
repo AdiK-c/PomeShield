@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { AppNavigation } from './AppNavigation';
 import { UserProfile } from './UserProfile';
 import { LanguageSelector } from './LanguageSelector';
+import { NotificationBell } from '../notifications/NotificationBell';
 import { Sprout, Menu, X, LogIn, UserPlus } from 'lucide-react';
 
 interface AppHeaderProps {
@@ -140,7 +141,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ className = '' }) => {
           <LanguageSelector />
 
           {isAuthenticated ? (
-            <UserProfile onLogout={closeMobileMenu} />
+            <>
+              <NotificationBell />
+              <UserProfile onLogout={closeMobileMenu} />
+            </>
           ) : (
             <div
               className="app-header-guest-auth"

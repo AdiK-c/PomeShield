@@ -179,4 +179,71 @@ public class NotificationIntegrationTest {
                         .header("Authorization", "Bearer " + farmerToken))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    @DisplayName("Notification preferences - Get and update channel preferences")
+    void testNotificationPreferences() throws Exception {
+        mockMvc.perform(get("/api/v1/notifications/preferences")
+                        .header("Authorization", "Bearer " + farmerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inAppEnabled").value(true))
+                .andExpect(jsonPath("$.emailEnabled").value(true));
+
+        com.pomegranate.backend.dto.marketplace.NotificationPreferenceDTO updateDto =
+                new com.pomegranate.backend.dto.marketplace.NotificationPreferenceDTO();
+        updateDto.setSmsEnabled(true);
+        updateDto.setPushEnabled(true);
+        updateDto.setScanAlertsEnabled(true);
+
+        mockMvc.perform(put("/api/v1/notifications/preferences")
+                        .header("Authorization", "Bearer " + farmerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.smsEnabled").value(true))
+                .andExpect(jsonPath("$.pushEnabled").value(true));
+    }
+
+    @Test
+    @DisplayName("Push Subscription - Register and remove push subscription")
+    void testPushSubscriptionLifecycle() throws Exception {
+        com.pomegranate.backend.dto.marketplace.PushSubscriptionRequest req =
+                new com.pomegranate.backend.dto.marketplace.PushSubscriptionRequest();
+        req.setEndpoint("https://fcm.googleapis.com/fcm/send/test-sub-123");
+        req.setP256dhKey("test-p256dh-key");
+        req.setAuthKey("test-auth-key");
+        req.setUserAgent("Mozilla/5.0 Test");
+
+        mockMvc.perform(post("/api/v1/notifications/push-subscription")
+                        .header("Authorization", "Bearer " + farmerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").exists());
+
+        mockMvc.perform(delete("/api/v1/notifications/push-subscription")
+                        .header("Authorization", "Bearer " + farmerToken)
+                        .param("endpoint", "https://fcm.googleapis.com/fcm/send/test-sub-123"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Paginated notifications with category filtering")
+    void testPaginatedNotifications() throws Exception {
+        notificationService.sendNotification(
+                farmerUser, "LEAF_SCAN", "Leaf Scan Finished", "Diagnosis healthy",
+                "SCAN_RESULT", "/history", "SCAN", 501L);
+        notificationService.sendNotification(
+                farmerUser, "OUTBREAK", "Bacterial Blight", "Alert for plot A",
+                "DISEASE_ALERT", "/history", "SCAN", 502L);
+
+        mockMvc.perform(get("/api/v1/notifications")
+                        .param("page", "0")
+                        .param("size", "10")
+                        .param("category", "DISEASE_ALERT")
+                        .header("Authorization", "Bearer " + farmerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content[0].category").value("DISEASE_ALERT"));
+    }
 }

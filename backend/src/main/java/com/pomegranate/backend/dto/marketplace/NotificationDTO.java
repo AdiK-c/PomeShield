@@ -9,6 +9,8 @@ public class NotificationDTO {
     private String eventType;
     private String title;
     private String message;
+    private String category;
+    private String deepLink;
     private String relatedEntityType;
     private Long relatedEntityId;
     private Boolean isRead;
@@ -34,6 +36,12 @@ public class NotificationDTO {
 
     public String getMessage() { return message; }
     public void setMessage(String message) { this.message = message; }
+
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
+
+    public String getDeepLink() { return deepLink; }
+    public void setDeepLink(String deepLink) { this.deepLink = deepLink; }
 
     public String getRelatedEntityType() { return relatedEntityType; }
     public void setRelatedEntityType(String relatedEntityType) { this.relatedEntityType = relatedEntityType; }
