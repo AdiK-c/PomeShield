@@ -9,31 +9,31 @@ export const Footer: React.FC = () => {
   return (
     <footer
       style={{
-        backgroundColor: '#030a05',
-        color: '#94a3b8',
-        padding: '3rem 0 2rem',
+        backgroundColor: '#102B20',
+        color: '#D0DDD4',
+        padding: '3.5rem 0 2rem',
         marginTop: 'auto',
-        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+        borderTop: '1px solid rgba(244, 241, 231, 0.12)',
       }}
     >
       <div className="container" style={{ padding: '0 1.25rem' }}>
         {/* Concise Agricultural Safety Notice */}
         <div
           style={{
-            backgroundColor: 'rgba(245, 158, 11, 0.06)',
-            border: '1px solid rgba(245, 158, 11, 0.2)',
-            borderRadius: '10px',
-            padding: '1rem 1.25rem',
+            backgroundColor: 'rgba(231, 169, 75, 0.1)',
+            border: '1px solid rgba(231, 169, 75, 0.28)',
+            borderRadius: '12px',
+            padding: '1.15rem 1.35rem',
             marginBottom: '2.5rem',
             display: 'flex',
             alignItems: 'flex-start',
-            gap: '0.85rem',
-            color: '#fef3c7',
+            gap: '0.95rem',
+            color: '#FAF8F2',
           }}
         >
-          <AlertCircle size={20} style={{ flexShrink: 0, marginTop: '2px', color: '#fbbf24' }} />
-          <div style={{ fontSize: '0.85rem', lineHeight: '1.55', color: '#cbd5e1' }}>
-            <strong style={{ color: '#fbbf24', marginRight: '0.35rem' }}>
+          <AlertCircle size={22} style={{ flexShrink: 0, marginTop: '2px', color: '#E7A94B' }} />
+          <div style={{ fontSize: '0.875rem', lineHeight: '1.6', color: '#FAF8F2' }}>
+            <strong style={{ color: '#E7A94B', marginRight: '0.4rem', fontWeight: 700 }}>
               {language === 'mr' ? 'महत्त्वाची कृषी सूचना:' : 'Agricultural Notice:'}
             </strong>
             {t('statutoryDisclaimer')}
@@ -51,33 +51,33 @@ export const Footer: React.FC = () => {
         >
           {/* Column 1: Product Identity & Purpose */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.85rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.95rem' }}>
               <div
                 style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  background: 'rgba(34, 197, 94, 0.2)',
-                  border: '1px solid rgba(34, 197, 94, 0.35)',
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '10px',
+                  background: 'linear-gradient(135deg, #173D2B 0%, #1A4934 100%)',
+                  border: '1.5px solid #8EAD67',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <Sprout size={18} color="#4ade80" />
+                <Sprout size={20} color="#8EAD67" />
               </div>
               <span
                 style={{
                   fontFamily: 'var(--font-display)',
                   fontWeight: 800,
-                  fontSize: '1.15rem',
-                  color: '#ffffff',
+                  fontSize: '1.2rem',
+                  color: '#FFFFFF',
                 }}
               >
                 {language === 'mr' ? 'डाळिंब रक्षक' : 'PomeShield'}
               </span>
             </div>
-            <p style={{ fontSize: '0.85rem', lineHeight: '1.6', color: '#94a3b8' }}>
+            <p style={{ fontSize: '0.875rem', lineHeight: '1.65', color: '#B4CE93' }}>
               {language === 'mr'
                 ? 'डाळिंब बागांच्या संरक्षणासाठी शेतकरी आणि कृषी तज्ज्ञांसाठी पीक आरोग्य मार्गदर्शन व सराव सल्ला प्रणाली.'
                 : 'A dedicated crop health guidance and advisory system for pomegranate growers and agricultural experts.'}
@@ -88,39 +88,39 @@ export const Footer: React.FC = () => {
           <div>
             <h4
               style={{
-                color: '#ffffff',
-                marginBottom: '0.85rem',
+                color: '#FFFFFF',
+                marginBottom: '0.95rem',
                 fontSize: '0.9rem',
                 fontWeight: 700,
                 textTransform: 'uppercase',
-                letterSpacing: '0.05em',
+                letterSpacing: '0.06em',
               }}
             >
               {language === 'mr' ? 'समर्थित रोग प्रकार' : 'Supported Diseases'}
             </h4>
-            <ul style={{ listStyle: 'none', fontSize: '0.85rem', lineHeight: '2', padding: 0, margin: 0 }}>
+            <ul style={{ listStyle: 'none', fontSize: '0.85rem', lineHeight: '2.1', padding: 0, margin: 0 }}>
               <li>
-                <Link to="/advisory?disease=bacterial_blight" style={{ color: '#cbd5e1', textDecoration: 'none' }}>
+                <Link to="/advisory?disease=bacterial_blight" style={{ color: '#FAF8F2', textDecoration: 'none' }}>
                   {language === 'mr' ? 'बॅक्टेरियल ब्लाइट (तेल्या)' : 'Bacterial Blight (Telya)'}
                 </Link>
               </li>
               <li>
-                <Link to="/advisory?disease=anthracnose" style={{ color: '#cbd5e1', textDecoration: 'none' }}>
+                <Link to="/advisory?disease=anthracnose" style={{ color: '#FAF8F2', textDecoration: 'none' }}>
                   {language === 'mr' ? 'अँथ्रॅकनोज (काळे ठिपके)' : 'Anthracnose (Fruit & Twig)'}
                 </Link>
               </li>
               <li>
-                <Link to="/advisory?disease=cercospora" style={{ color: '#cbd5e1', textDecoration: 'none' }}>
+                <Link to="/advisory?disease=cercospora" style={{ color: '#FAF8F2', textDecoration: 'none' }}>
                   {language === 'mr' ? 'सर्कोस्पोरा करपा' : 'Cercospora Leaf & Fruit Spot'}
                 </Link>
               </li>
               <li>
-                <Link to="/advisory?disease=alternaria" style={{ color: '#cbd5e1', textDecoration: 'none' }}>
+                <Link to="/advisory?disease=alternaria" style={{ color: '#FAF8F2', textDecoration: 'none' }}>
                   {language === 'mr' ? 'अल्टरनेरिया फळ ठिपके' : 'Alternaria Fruit Rot'}
                 </Link>
               </li>
               <li>
-                <Link to="/advisory?disease=healthy" style={{ color: '#cbd5e1', textDecoration: 'none' }}>
+                <Link to="/advisory?disease=healthy" style={{ color: '#FAF8F2', textDecoration: 'none' }}>
                   {language === 'mr' ? 'निरोगी डाळिंब' : 'Healthy Foliage & Fruit'}
                 </Link>
               </li>
@@ -131,17 +131,17 @@ export const Footer: React.FC = () => {
           <div>
             <h4
               style={{
-                color: '#ffffff',
-                marginBottom: '0.85rem',
+                color: '#FFFFFF',
+                marginBottom: '0.95rem',
                 fontSize: '0.9rem',
                 fontWeight: 700,
                 textTransform: 'uppercase',
-                letterSpacing: '0.05em',
+                letterSpacing: '0.06em',
               }}
             >
               {language === 'mr' ? 'कृषी संशोधन संदर्भ' : 'Agricultural Reference'}
             </h4>
-            <p style={{ fontSize: '0.85rem', lineHeight: '1.6', color: '#94a3b8', marginBottom: '0.75rem' }}>
+            <p style={{ fontSize: '0.875rem', lineHeight: '1.65', color: '#D0DDD4', marginBottom: '0.85rem' }}>
               ICAR - National Research Centre on Pomegranate (NRCP), Solapur, Maharashtra 413255.
             </p>
             <a
@@ -151,8 +151,8 @@ export const Footer: React.FC = () => {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.35rem',
-                color: '#4ade80',
+                gap: '0.4rem',
+                color: '#E7A94B',
                 fontSize: '0.85rem',
                 fontWeight: 600,
                 textDecoration: 'none',
@@ -166,27 +166,27 @@ export const Footer: React.FC = () => {
           <div>
             <h4
               style={{
-                color: '#ffffff',
-                marginBottom: '0.85rem',
+                color: '#FFFFFF',
+                marginBottom: '0.95rem',
                 fontSize: '0.9rem',
                 fontWeight: 700,
                 textTransform: 'uppercase',
-                letterSpacing: '0.05em',
+                letterSpacing: '0.06em',
               }}
             >
               {language === 'mr' ? 'सुरक्षा व मानके' : 'Safety & Data Privacy'}
             </h4>
-            <ul style={{ listStyle: 'none', fontSize: '0.85rem', lineHeight: '2', padding: 0, margin: 0 }}>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#cbd5e1' }}>
-                <ShieldCheck size={16} color="#4ade80" />
+            <ul style={{ listStyle: 'none', fontSize: '0.85rem', lineHeight: '2.1', padding: 0, margin: 0 }}>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#D0DDD4' }}>
+                <ShieldCheck size={16} color="#8EAD67" />
                 {language === 'mr' ? 'शेतकरी डेटा गोपनीयता' : 'Farmer Data Isolation'}
               </li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#cbd5e1' }}>
-                <ShieldCheck size={16} color="#4ade80" />
+              <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#D0DDD4' }}>
+                <ShieldCheck size={16} color="#8EAD67" />
                 {language === 'mr' ? 'कृषी तज्ज्ञ पुनरावलोकन' : 'Expert Agronomist Triage'}
               </li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#cbd5e1' }}>
-                <ShieldCheck size={16} color="#4ade80" />
+              <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#D0DDD4' }}>
+                <ShieldCheck size={16} color="#8EAD67" />
                 {language === 'mr' ? 'लक्षण स्पष्टीकरण' : 'Visual Symptom Highlighting'}
               </li>
             </ul>
@@ -196,7 +196,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar: Copyright & Attribution */}
         <div
           style={{
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+            borderTop: '1px solid rgba(244, 241, 231, 0.1)',
             paddingTop: '1.5rem',
             display: 'flex',
             justifyContent: 'space-between',
@@ -204,7 +204,7 @@ export const Footer: React.FC = () => {
             flexWrap: 'wrap',
             gap: '1rem',
             fontSize: '0.8125rem',
-            color: '#64748b',
+            color: '#8EAD67',
           }}
         >
           <div>

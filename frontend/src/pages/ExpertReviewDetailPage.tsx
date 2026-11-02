@@ -5,6 +5,7 @@ import { reviewApi, scanApi } from '../services/api';
 import { ReviewCase, ScanResponse, ApiError } from '../types';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { PageContainer } from '../components/layout';
+import { PageHeader, ContentCard } from '../components/dashboard';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -166,27 +167,20 @@ export const ExpertReviewDetailPage: React.FC = () => {
   }
 
   return (
-    <PageContainer maxWidth={980}>
-      <div style={{ marginBottom: '1.5rem' }}>
+    <PageContainer maxWidth={1080}>
+      <div style={{ marginBottom: '1.25rem' }}>
         <Link to="/expert/reviews" className="btn btn-secondary" style={{ padding: '0.45rem 0.85rem', fontSize: '0.85rem' }}>
           <ArrowLeft size={16} /> Back to Review Queue
         </Link>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <h1 style={{ fontSize: '1.85rem', marginBottom: '0.35rem' }}>
-            Expert Triage: Review #{review?.reviewId}
-          </h1>
-          <div style={{ fontSize: '0.9rem', color: 'var(--neutral-600)' }}>
-            Associated with{' '}
-            <Link to={`/scans/${review?.scanId}`} style={{ fontWeight: 600, color: 'var(--accent)' }}>
-              Scan Record #{review?.scanId}
-            </Link>
-          </div>
-        </div>
-        <StatusBadge status={review?.reviewStatus || 'PENDING'} />
-      </div>
+      <PageHeader
+        badgeLabel={`Case #${review?.reviewId || id}`}
+        title={`Expert Triage: Review #${review?.reviewId || id}`}
+        subtitle={`Associated with Scan Record #${review?.scanId} • Agronomic triage for discrepancy and uncertainty validation`}
+        icon={ClipboardCheck}
+        actions={<StatusBadge status={review?.reviewStatus || 'PENDING'} />}
+      />
 
       {successMsg && (
         <div className="alert alert-success" style={{ marginBottom: '1.5rem' }}>
@@ -204,13 +198,12 @@ export const ExpertReviewDetailPage: React.FC = () => {
 
       <div className="grid grid-cols-2" style={{ marginBottom: '2rem' }}>
         {/* Left: Original Scan Image & Screening Assessment */}
-        <div className="card">
-          <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Eye size={18} /> Field Sample &amp; Screening
-          </h3>
-
+        <ContentCard
+          title="Field Sample & Screening"
+          icon={Eye}
+        >
           <div style={{
-            backgroundColor: 'var(--neutral-100)',
+            backgroundColor: 'var(--color-surface)',
             borderRadius: '8px',
             overflow: 'hidden',
             minHeight: '240px',
@@ -218,36 +211,36 @@ export const ExpertReviewDetailPage: React.FC = () => {
             alignItems: 'center',
             justifyContent: 'center',
             marginBottom: '1rem',
+            border: '1px solid var(--color-border)',
           }}>
             {imageBlobUrl ? (
               <img src={imageBlobUrl} alt="Sample" style={{ width: '100%', maxHeight: '280px', objectFit: 'contain' }} />
             ) : (
-              <div style={{ color: 'var(--neutral-500)', fontSize: '0.85rem' }}>
+              <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
                 Image securely stored on server
               </div>
             )}
           </div>
 
-          <div style={{ backgroundColor: 'var(--neutral-50)', padding: '0.85rem', borderRadius: '8px', fontSize: '0.875rem' }}>
-            <div style={{ marginBottom: '0.4rem' }}>
+          <div style={{ backgroundColor: 'var(--color-surface)', padding: '0.85rem', borderRadius: '8px', fontSize: '0.875rem', border: '1px solid var(--color-border)' }}>
+            <div style={{ marginBottom: '0.4rem', color: 'var(--color-text)' }}>
               Initial Assessment: <strong>{t(review?.originalPredictedClass || 'healthy')}</strong>
             </div>
-            <div style={{ marginBottom: '0.4rem' }}>
+            <div style={{ marginBottom: '0.4rem', color: 'var(--color-text)' }}>
               Multi-Check Status:{' '}
               <strong>{review?.modelsAgreed ? 'Consistent (Agreed)' : 'Discrepancy Flagged'}</strong>
             </div>
-            <div style={{ color: 'var(--warning)', fontWeight: 600 }}>
+            <div style={{ color: 'var(--color-ruby)', fontWeight: 600 }}>
               Flag Reason: {review?.uncertaintyReason || 'Uncertainty threshold exceeded'}
             </div>
           </div>
-        </div>
+        </ContentCard>
 
         {/* Right: Expert Agronomist Verification Form */}
-        <div className="card">
-          <h3 style={{ fontSize: '1.1rem', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <ClipboardCheck size={18} color="var(--primary)" /> Agronomic Verification
-          </h3>
-
+        <ContentCard
+          title="Agronomic Verification"
+          icon={ClipboardCheck}
+        >
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label className="form-label">Review Status Determination *</label>
@@ -414,7 +407,7 @@ export const ExpertReviewDetailPage: React.FC = () => {
               Last reviewed by <strong>{review.expertName}</strong> at {review.reviewedAt ? new Date(review.reviewedAt).toLocaleString() : 'N/A'}
             </div>
           )}
-        </div>
+        </ContentCard>
       </div>
     </PageContainer>
   );

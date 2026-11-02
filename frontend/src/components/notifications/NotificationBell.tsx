@@ -4,12 +4,18 @@ import { notificationService } from '../../services/notificationService';
 import { NotificationItem } from '../../types';
 import { NotificationDropdown } from './NotificationDropdown';
 
-export const NotificationBell: React.FC = () => {
+interface NotificationBellProps {
+  variant?: 'light' | 'dark';
+}
+
+export const NotificationBell: React.FC<NotificationBellProps> = ({ variant = 'light' }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [recentNotifications, setRecentNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const isDark = variant === 'dark';
 
   const fetchUnreadCount = useCallback(async () => {
     try {
@@ -94,18 +100,26 @@ export const NotificationBell: React.FC = () => {
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-label="Toggle notifications menu"
-        className="relative p-2 rounded-lg text-zinc-300 hover:text-emerald-400 hover:bg-white/5 transition-all flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+        className={`relative p-2 rounded-lg transition-all flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-emerald-700/30 ${
+          isDark ? 'text-cream hover:text-leaf hover:bg-white/10' : 'hover:bg-black/5'
+        }`}
         style={{
           width: '38px',
           height: '38px',
+          color: isDark ? '#FAF8F2' : '#1A3323',
+          background: isDark ? 'transparent' : 'var(--color-surface, #F4F1E7)',
+          border: isDark ? 'none' : '1px solid rgba(37, 53, 42, 0.16)',
+          borderRadius: '8px',
         }}
       >
         <Bell size={19} />
         {unreadCount > 0 && (
           <span
-            className="absolute top-1.5 right-1.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-bold text-zinc-950 shadow-md ring-2 ring-zinc-950 animate-pulse"
+            className="absolute top-1.5 right-1.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-slate-950 shadow-md ring-2 ring-forest animate-pulse"
             style={{
               lineHeight: 1,
+              backgroundColor: '#E7A94B',
+              color: '#102B20',
             }}
           >
             {unreadCount > 99 ? '99+' : unreadCount}

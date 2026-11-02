@@ -26,17 +26,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ className = '' }) => {
         position: 'sticky',
         top: 0,
         zIndex: 1000,
-        backgroundColor: 'rgba(4, 15, 8, 0.95)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        height: '68px',
+        backgroundColor: '#102B20',
+        borderBottom: '1px solid rgba(244, 241, 231, 0.12)',
+        height: '70px',
         display: 'flex',
         alignItems: 'center',
         width: '100%',
         maxWidth: '100vw',
         boxSizing: 'border-box',
-        transition: 'all 0.3s ease',
+        boxShadow: '0 4px 16px rgba(16, 43, 32, 0.15)',
+        transition: 'all 0.25s ease',
       }}
     >
       <div
@@ -62,7 +61,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ className = '' }) => {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '0.65rem',
+            gap: '0.7rem',
             textDecoration: 'none',
             flexShrink: 0,
             minWidth: 0,
@@ -70,30 +69,29 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ className = '' }) => {
         >
           <div
             style={{
-              width: '36px',
-              height: '36px',
+              width: '38px',
+              height: '38px',
               borderRadius: '10px',
-              background:
-                'linear-gradient(135deg, rgba(34, 197, 94, 0.22) 0%, rgba(16, 185, 129, 0.08) 100%)',
-              border: '1px solid rgba(34, 197, 94, 0.4)',
+              background: 'linear-gradient(135deg, #173D2B 0%, #1A4934 100%)',
+              border: '1.5px solid #8EAD67',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 0 12px rgba(34, 197, 94, 0.2)',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
               flexShrink: 0,
             }}
           >
-            <Sprout size={20} color="#4ade80" />
+            <Sprout size={22} color="#8EAD67" />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <span
               style={{
                 fontFamily: 'var(--font-display)',
                 fontWeight: 800,
-                fontSize: '1.1rem',
+                fontSize: '1.15rem',
                 letterSpacing: '-0.02em',
                 lineHeight: 1.15,
-                color: '#ffffff',
+                color: '#FFFFFF',
                 whiteSpace: 'nowrap',
               }}
             >
@@ -102,8 +100,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ className = '' }) => {
             <span
               className="app-header-tagline"
               style={{
-                fontSize: '0.6875rem',
-                color: '#94a3b8',
+                fontSize: '0.7rem',
+                color: '#B4CE93',
                 fontWeight: 500,
                 letterSpacing: '0.02em',
                 whiteSpace: 'nowrap',
@@ -133,16 +131,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ className = '' }) => {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '0.65rem',
+            gap: '0.75rem',
             flexShrink: 0,
             minWidth: 0,
           }}
         >
-          <LanguageSelector />
+          <LanguageSelector variant="dark" />
 
           {isAuthenticated ? (
             <>
-              <NotificationBell />
+              <NotificationBell variant="dark" />
               <UserProfile onLogout={closeMobileMenu} />
             </>
           ) : (
@@ -152,16 +150,27 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ className = '' }) => {
             >
               <Link
                 to="/login"
-                className="btn btn-secondary btn-sm"
-                style={{ fontSize: '0.8125rem', padding: '0.4rem 0.8rem' }}
+                className="btn btn-sm"
+                style={{
+                  fontSize: '0.8125rem',
+                  padding: '0.45rem 0.85rem',
+                  backgroundColor: 'rgba(244, 241, 231, 0.1)',
+                  color: '#FFFFFF',
+                  border: '1px solid rgba(244, 241, 231, 0.2)',
+                  borderRadius: 'var(--radius-sm)',
+                }}
               >
                 <LogIn size={14} />
                 <span>{t('login') || 'Log In'}</span>
               </Link>
               <Link
                 to="/register"
-                className="btn btn-outline-emerald btn-sm"
-                style={{ fontSize: '0.8125rem', padding: '0.4rem 0.8rem' }}
+                className="btn btn-sm btn-gold"
+                style={{
+                  fontSize: '0.8125rem',
+                  padding: '0.45rem 0.95rem',
+                  borderRadius: 'var(--radius-sm)',
+                }}
               >
                 <UserPlus size={14} />
                 <span>{t('register') || 'Register'}</span>
@@ -177,9 +186,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ className = '' }) => {
             aria-label="Toggle navigation"
             aria-expanded={mobileMenuOpen}
             style={{
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              color: '#ffffff',
+              background: 'rgba(255, 255, 255, 0.08)',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              color: '#FFFFFF',
               cursor: 'pointer',
               display: 'none',
               padding: '7px',
@@ -199,19 +208,17 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ className = '' }) => {
           className="app-header-mobile-drawer"
           style={{
             position: 'absolute',
-            top: '68px',
+            top: '70px',
             left: 0,
             right: 0,
             width: '100%',
             maxWidth: '100vw',
             boxSizing: 'border-box',
-            backgroundColor: 'rgba(4, 15, 8, 0.98)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
+            backgroundColor: '#102B20',
             padding: '1.25rem 1.5rem',
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
-            boxShadow: '0 20px 40px rgba(0, 0, 0, 0.75)',
+            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
+            boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
             display: 'flex',
             flexDirection: 'column',
             gap: '1rem',
@@ -226,21 +233,26 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ className = '' }) => {
                 gap: '0.75rem',
                 marginTop: '0.5rem',
                 paddingTop: '0.75rem',
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                borderTop: '1px solid rgba(255, 255, 255, 0.1)',
               }}
             >
               <Link
                 to="/login"
                 onClick={closeMobileMenu}
-                className="btn btn-secondary btn-sm"
-                style={{ flex: 1 }}
+                className="btn btn-sm"
+                style={{
+                  flex: 1,
+                  backgroundColor: 'rgba(244, 241, 231, 0.12)',
+                  color: '#FFFFFF',
+                  border: '1px solid rgba(244, 241, 231, 0.2)',
+                }}
               >
                 <LogIn size={14} /> {t('login') || 'Log In'}
               </Link>
               <Link
                 to="/register"
                 onClick={closeMobileMenu}
-                className="btn btn-outline-emerald btn-sm"
+                className="btn btn-sm btn-gold"
                 style={{ flex: 1 }}
               >
                 <UserPlus size={14} /> {t('register') || 'Register'}

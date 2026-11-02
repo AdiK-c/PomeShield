@@ -45,8 +45,27 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="container" style={{ padding: '3.5rem 1rem', display: 'flex', justifyContent: 'center' }}>
-      <div className="card" style={{ maxWidth: '440px', width: '100%', padding: '2.25rem' }}>
+    <div
+      className="container"
+      style={{
+        padding: '3rem 1rem',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        minHeight: 'calc(100vh - 220px)',
+      }}
+    >
+      <div
+        className="card"
+        style={{
+          maxWidth: '440px',
+          width: '100%',
+          padding: '2.5rem',
+          backgroundColor: '#FFFFFF',
+          boxShadow: 'var(--shadow-lg)',
+          border: '1px solid rgba(37, 53, 42, 0.12)',
+        }}
+      >
         <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
           <div style={{
             backgroundColor: 'var(--primary-light)',

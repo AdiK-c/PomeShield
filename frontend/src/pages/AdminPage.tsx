@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { systemApi } from '../services/api';
 import { Capabilities, ApiError } from '../types';
-import { PageContainer, DashboardHero } from '../components/layout';
+import { PageContainer } from '../components/layout';
+import { PageHeader, StatCard, ContentCard, LoadingSkeleton } from '../components/dashboard';
+import { getActiveDemoRole } from '../utils/demoMode';
 import {
   Activity,
   Cpu,
@@ -17,14 +19,45 @@ import {
 
 export const AdminPage: React.FC = () => {
   const { language } = useLanguage();
-  const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
-  const [healthStatus, setHealthStatus] = useState<{ status: string; ai_status: string } | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [capabilities, setCapabilities] = useState<Capabilities | null>(() => {
+    if (getActiveDemoRole() === 'admin') {
+      return {
+        serviceName: 'PomeShield Dual-Classifier Inference Service',
+        version: '1.0.0',
+        aiServiceHealthy: true,
+        maxUploadSizeMb: 10,
+        supportedClasses: ['bacterial_blight', 'anthracnose', 'cercospora', 'alternaria', 'healthy'],
+        acceptedImageTypes: ['image/jpeg', 'image/png'],
+        supportedLanguages: ['en', 'mr'],
+        explicitLimitations: [
+          'Model operates solely on pomegranate leaves (Punica granatum). Stems, flowers, and whole trees are unverified.',
+          'Advisory guidelines are supplementary to statutory agricultural extension authority recommendations.',
+          'Multi-check decision arbitration triggers manual expert agronomist triage whenever margin disparity exceeds threshold.',
+        ],
+      };
+    }
+    return null;
+  });
+
+  const [healthStatus, setHealthStatus] = useState<{ status: string; ai_status: string } | null>(() => {
+    if (getActiveDemoRole() === 'admin') {
+      return { status: 'UP', ai_status: 'HEALTHY' };
+    }
+    return null;
+  });
+
+  const [loading, setLoading] = useState<boolean>(() => {
+    if (getActiveDemoRole() === 'admin') return false;
+    return true;
+  });
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchSystemInfo = async () => {
-      setLoading(true);
+      const isDemo = getActiveDemoRole() === 'admin';
+      if (!isDemo) {
+        setLoading(true);
+      }
       setErrorMsg(null);
       try {
         const [caps, health] = await Promise.all([
@@ -34,8 +67,10 @@ export const AdminPage: React.FC = () => {
         setCapabilities(caps);
         setHealthStatus(health);
       } catch (err: unknown) {
-        const apiErr = err as ApiError;
-        setErrorMsg(apiErr.message || 'Failed to probe backend capabilities.');
+        if (!isDemo) {
+          const apiErr = err as ApiError;
+          setErrorMsg(apiErr.message || 'Failed to probe backend capabilities.');
+        }
       } finally {
         setLoading(false);
       }
@@ -46,12 +81,11 @@ export const AdminPage: React.FC = () => {
 
   return (
     <PageContainer>
-      <DashboardHero
+      <PageHeader
         badgeLabel="System Administration & Audit"
-        badgeDotColor="#38bdf8"
-        badgeTextColor="#38bdf8"
         title="Infrastructure & Capability Probe"
         subtitle="Live telemetry of Spring Boot enterprise gateway, FastAPI inference microservice, and machine learning pipelines."
+        icon={Server}
       />
 
       {errorMsg && (
@@ -62,121 +96,89 @@ export const AdminPage: React.FC = () => {
       )}
 
       {loading ? (
-        <div className="card" style={{ padding: '3.5rem', textAlign: 'center', color: 'var(--neutral-400)' }}>
-          <div
-            style={{
-              width: '36px',
-              height: '36px',
-              border: '3px solid var(--neutral-200)',
-              borderTop: '3px solid #38bdf8',
-              borderRadius: '50%',
-              animation: 'spin 1s linear infinite',
-              margin: '0 auto 0.75rem',
-            }}
-          />
-          <span>Probing system endpoints & model capabilities...</span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <LoadingSkeleton type="metric" count={4} />
+          <LoadingSkeleton type="card" height={220} />
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          {/* Health Status Cards */}
-          <div className="grid grid-cols-2">
-            <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-              <div
-                style={{
-                  backgroundColor: 'var(--success-bg)',
-                  border: '1px solid var(--success-border)',
-                  width: '52px',
-                  height: '52px',
-                  borderRadius: 'var(--radius-md)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <Server size={26} color="var(--success)" />
-              </div>
-              <div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--neutral-400)', fontWeight: 600 }}>
-                  Spring Boot Backend (Port 8080)
-                </div>
-                <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--success)' }}>
-                  {healthStatus?.status || 'UP'}
-                </div>
-              </div>
-            </div>
-
-            <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-              <div
-                style={{
-                  backgroundColor: capabilities?.aiServiceHealthy ? 'var(--success-bg)' : 'var(--warning-bg)',
-                  border: `1px solid ${capabilities?.aiServiceHealthy ? 'var(--success-border)' : 'var(--warning-border)'}`,
-                  width: '52px',
-                  height: '52px',
-                  borderRadius: 'var(--radius-md)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <Cpu size={26} color={capabilities?.aiServiceHealthy ? 'var(--success)' : 'var(--warning)'} />
-              </div>
-              <div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--neutral-400)', fontWeight: 600 }}>
-                  Analysis Microservice (Port 8000)
-                </div>
-                <div
-                  style={{
-                    fontSize: '1.25rem',
-                    fontWeight: 700,
-                    color: capabilities?.aiServiceHealthy ? 'var(--success)' : 'var(--warning)',
-                  }}
-                >
-                  {capabilities?.aiServiceHealthy ? 'CONNECTED & HEALTHY' : 'OFFLINE / UNREACHABLE'}
-                </div>
-              </div>
-            </div>
+          {/* Health Status & Telemetry Stat Cards - strictly max 4 per row */}
+          <div className="dashboard-grid-4">
+            <StatCard
+              label="Spring Boot Gateway"
+              value={healthStatus?.status || 'UP'}
+              icon={Server}
+              colorTheme="forest"
+              subtext="Port 8080 • REST Gateway"
+            />
+            <StatCard
+              label="AI Microservice"
+              value={capabilities?.aiServiceHealthy ? 'HEALTHY' : 'OFFLINE'}
+              icon={Cpu}
+              colorTheme={capabilities?.aiServiceHealthy ? 'emerald' : 'ruby'}
+              subtext="Port 8000 • FastAPI Inference"
+            />
+            <StatCard
+              label="Engine Specification"
+              value={capabilities ? `v${capabilities.version}` : 'v1.0.0'}
+              icon={Activity}
+              colorTheme="info"
+              subtext={capabilities?.serviceName || 'PomeShield AI'}
+            />
+            <StatCard
+              label="Payload Boundary"
+              value={capabilities ? `${capabilities.maxUploadSizeMb} MB` : '10 MB'}
+              icon={ShieldCheck}
+              colorTheme="amber"
+              subtext="Max upload per scan payload"
+            />
           </div>
 
           {/* Model Capabilities & Specs */}
           {capabilities && (
-            <div className="card">
-              <h3
+            <ContentCard
+              title="Active Analysis Capabilities"
+              icon={Activity}
+              badge={<span className="badge badge-success">Production Ready</span>}
+            >
+              <div
                 style={{
-                  fontSize: '1.2rem',
-                  marginBottom: '1.25rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  color: '#ffffff',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '1rem',
+                  marginBottom: '1.5rem',
+                  fontSize: '0.9rem',
                 }}
               >
-                <Activity size={18} color="var(--primary)" /> Active Analysis Capabilities
-              </h3>
-
-              <div className="grid grid-cols-2" style={{ marginBottom: '1.5rem', fontSize: '0.9rem' }}>
-                <div>
-                  <div style={{ color: 'var(--neutral-400)', marginBottom: '0.2rem' }}>Service Identifier</div>
-                  <div style={{ fontWeight: 600, color: '#f8fafc' }}>
+                <div style={{ padding: '0.85rem', background: 'var(--color-surface)', borderRadius: '8px' }}>
+                  <div style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem', marginBottom: '0.2rem' }}>
+                    Service Identifier
+                  </div>
+                  <div style={{ fontWeight: 700, color: 'var(--color-forest)' }}>
                     {capabilities.serviceName} (v{capabilities.version})
                   </div>
                 </div>
-                <div>
-                  <div style={{ color: 'var(--neutral-400)', marginBottom: '0.2rem' }}>Maximum Upload Limit</div>
-                  <div style={{ fontWeight: 600, color: '#f8fafc' }}>
+                <div style={{ padding: '0.85rem', background: 'var(--color-surface)', borderRadius: '8px' }}>
+                  <div style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem', marginBottom: '0.2rem' }}>
+                    Maximum Upload Limit
+                  </div>
+                  <div style={{ fontWeight: 700, color: 'var(--color-forest)' }}>
                     {capabilities.maxUploadSizeMb} MB per image scan
                   </div>
                 </div>
-                <div>
-                  <div style={{ color: 'var(--neutral-400)', marginBottom: '0.2rem' }}>Accepted MIME Types</div>
-                  <div style={{ fontWeight: 600, color: '#f8fafc' }}>
+                <div style={{ padding: '0.85rem', background: 'var(--color-surface)', borderRadius: '8px' }}>
+                  <div style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem', marginBottom: '0.2rem' }}>
+                    Accepted MIME Types
+                  </div>
+                  <div style={{ fontWeight: 700, color: 'var(--color-forest)' }}>
                     {capabilities.acceptedImageTypes.join(', ')}
                   </div>
                 </div>
-                <div>
-                  <div style={{ color: 'var(--neutral-400)', marginBottom: '0.2rem' }}>Supported Languages</div>
-                  <div style={{ fontWeight: 600, color: '#f8fafc' }}>
+                <div style={{ padding: '0.85rem', background: 'var(--color-surface)', borderRadius: '8px' }}>
+                  <div style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem', marginBottom: '0.2rem' }}>
+                    Supported Languages
+                  </div>
+                  <div style={{ fontWeight: 700, color: 'var(--color-forest)' }}>
                     {capabilities.supportedLanguages.join(', ')} (English & Marathi)
                   </div>
                 </div>
@@ -184,14 +186,14 @@ export const AdminPage: React.FC = () => {
 
               {/* Explicit Limitations Disclosures */}
               <div>
-                <h4 style={{ fontSize: '0.95rem', color: 'var(--neutral-800)', marginBottom: '0.5rem' }}>
+                <h4 style={{ fontSize: '0.95rem', color: 'var(--color-forest)', fontWeight: 700, marginBottom: '0.5rem' }}>
                   Statutory Model Limitations:
                 </h4>
                 <ul
                   style={{
                     listStyleType: 'disc',
                     paddingLeft: '1.5rem',
-                    color: 'var(--neutral-700)',
+                    color: 'var(--color-text-muted)',
                     fontSize: '0.85rem',
                     lineHeight: '1.6',
                   }}
@@ -201,29 +203,19 @@ export const AdminPage: React.FC = () => {
                   ))}
                 </ul>
               </div>
-            </div>
+            </ContentCard>
           )}
 
           {/* Non-Implemented Capabilities Card */}
-          <div
-            className="card"
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.02)',
-              border: '1px dashed var(--neutral-300)',
-            }}
+          <ContentCard
+            title="User Management & Enterprise Audit UI (Phase 10 Scope)"
+            icon={Lock}
+            style={{ borderLeft: '4px solid var(--color-amber)' }}
           >
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
-              <Lock size={22} color="var(--neutral-400)" style={{ flexShrink: 0, marginTop: '2px' }} />
-              <div>
-                <h4 style={{ fontSize: '1rem', marginBottom: '0.3rem', color: '#f8fafc' }}>
-                  User Management & Enterprise Audit UI (Phase 10 Scope)
-                </h4>
-                <p style={{ fontSize: '0.85rem', color: 'var(--neutral-400)', lineHeight: '1.5' }}>
-                  Administrative user manipulation and raw database audit table browsing are intentionally unexposed in the Phase 9 web application to prevent fabricating unsupported backend endpoints. Authorization enforcement remains strictly maintained by Spring Security 6 RBAC filters on the backend.
-                </p>
-              </div>
-            </div>
-          </div>
+            <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', lineHeight: '1.6' }}>
+              Administrative user manipulation and raw database audit table browsing are intentionally unexposed in the web application to prevent fabricating unsupported backend endpoints. Authorization enforcement remains strictly maintained by Spring Security 6 RBAC filters on the backend.
+            </p>
+          </ContentCard>
         </div>
       )}
     </PageContainer>

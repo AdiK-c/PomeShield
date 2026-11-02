@@ -181,19 +181,19 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
             style={({ isActive }) => ({
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.35rem',
-              padding: isVertical ? '0.65rem 0.95rem' : '0.35rem 0.55rem',
-              borderRadius: 'var(--radius-md)',
-              fontSize: '0.825rem',
-              fontWeight: 500,
+              gap: '0.4rem',
+              padding: isVertical ? '0.7rem 1rem' : '0.4rem 0.65rem',
+              borderRadius: 'var(--radius-sm)',
+              fontSize: '0.84rem',
+              fontWeight: isActive ? 600 : 500,
               textDecoration: 'none',
               transition: 'all 0.2s ease',
-              color: isActive ? '#4ade80' : '#cbd5e1',
+              color: isActive ? '#FFFFFF' : '#D0DDD4',
               backgroundColor: isActive
-                ? 'rgba(34, 197, 94, 0.14)'
+                ? 'rgba(142, 173, 103, 0.24)'
                 : 'transparent',
               border: isActive
-                ? '1px solid rgba(34, 197, 94, 0.32)'
+                ? '1px solid rgba(142, 173, 103, 0.45)'
                 : '1px solid transparent',
               whiteSpace: 'nowrap',
               flexShrink: 0,

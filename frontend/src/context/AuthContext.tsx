@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserProfile, UserRole } from '../types';
 import { authApi } from '../services/api';
+import { getActiveDemoRole } from '../utils/demoMode';
 
 interface AuthContextType {
   user: UserProfile | null;
@@ -32,6 +33,19 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(() => {
+    const demo = getActiveDemoRole();
+    if (demo === 'farmer') {
+      return { id: 1, username: 'farmer_ramesh', fullName: 'Ramesh Patil', role: 'ROLE_FARMER', email: 'ramesh@example.com', createdAt: '2026-10-01' };
+    }
+    if (demo === 'seller') {
+      return { id: 3, username: 'seller_krishi', fullName: 'Kisan Krishi Seva Kendra', role: 'ROLE_SELLER', email: 'kisan@dealer.com', createdAt: '2026-10-01' };
+    }
+    if (demo === 'expert') {
+      return { id: 2, username: 'expert_sharma', fullName: 'Dr. V. K. Sharma', role: 'ROLE_EXPERT', email: 'sharma@nrcp.org', createdAt: '2026-10-01' };
+    }
+    if (demo === 'admin') {
+      return { id: 4, username: 'admin_system', fullName: 'System Administrator', role: 'ROLE_ADMIN', email: 'admin@pomeshield.com', createdAt: '2026-10-01' };
+    }
     const cached = localStorage.getItem('pome_auth_user');
     if (cached) {
       try {
@@ -44,14 +58,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const [token, setToken] = useState<string | null>(() => {
+    if (getActiveDemoRole()) return 'demo-preview-token';
     return localStorage.getItem('pome_auth_token');
   });
 
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(() => {
+    if (getActiveDemoRole()) return false;
+    const storedToken = localStorage.getItem('pome_auth_token');
+    return !!storedToken;
+  });
 
   // Validate token on mount
   useEffect(() => {
     const initAuth = async () => {
+      if (getActiveDemoRole()) {
+        setIsLoading(false);
+        return;
+      }
       const storedToken = localStorage.getItem('pome_auth_token');
       if (storedToken) {
         try {

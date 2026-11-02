@@ -143,9 +143,9 @@ export const NewScanPage: React.FC = () => {
           onDrop={handleDrop}
           onClick={() => !previewUrl && fileInputRef.current?.click()}
           style={{
-            border: `2px dashed ${isDragOver ? 'var(--primary)' : 'var(--border-medium)'}`,
-            borderRadius: '12px',
-            backgroundColor: isDragOver ? 'rgba(34, 197, 94, 0.15)' : 'rgba(10, 31, 18, 0.6)',
+            border: `2px dashed ${isDragOver ? 'var(--color-forest)' : 'rgba(37, 53, 42, 0.2)'}`,
+            borderRadius: '14px',
+            backgroundColor: isDragOver ? 'var(--success-bg)' : '#FAF8F2',
             padding: previewUrl ? '1.5rem' : '3.5rem 1.5rem',
             textAlign: 'center',
             cursor: previewUrl ? 'default' : 'pointer',
@@ -171,9 +171,10 @@ export const NewScanPage: React.FC = () => {
                   style={{
                     maxHeight: '340px',
                     maxWidth: '100%',
-                    borderRadius: '8px',
+                    borderRadius: '10px',
                     boxShadow: 'var(--shadow-md)',
                     objectFit: 'contain',
+                    border: '1px solid rgba(37, 53, 42, 0.1)',
                   }}
                 />
                 {!isSubmitting && (
@@ -191,13 +192,13 @@ export const NewScanPage: React.FC = () => {
                       color: '#ffffff',
                       border: 'none',
                       borderRadius: '50%',
-                      width: '28px',
-                      height: '28px',
+                      width: '30px',
+                      height: '30px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       cursor: 'pointer',
-                      boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
                     }}
                     title="Remove image"
                   >
@@ -205,15 +206,15 @@ export const NewScanPage: React.FC = () => {
                   </button>
                 )}
               </div>
-              <div style={{ marginTop: '0.85rem', fontSize: '0.85rem', color: 'var(--neutral-600)' }}>
+              <div style={{ marginTop: '0.85rem', fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
                 <strong>{selectedFile?.name}</strong> ({(selectedFile!.size / (1024 * 1024)).toFixed(2)} MB)
               </div>
             </div>
           ) : (
             <div>
               <div style={{
-                backgroundColor: 'rgba(34, 197, 94, 0.15)',
-                border: '1px solid rgba(34, 197, 94, 0.35)',
+                backgroundColor: 'var(--success-bg)',
+                border: '1.5px solid var(--success-border)',
                 width: '68px',
                 height: '68px',
                 borderRadius: '50%',
@@ -221,14 +222,14 @@ export const NewScanPage: React.FC = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 margin: '0 auto 1.25rem',
-                boxShadow: '0 0 20px rgba(34, 197, 94, 0.2)',
+                boxShadow: '0 2px 10px rgba(43, 122, 75, 0.15)',
               }}>
-                <UploadCloud size={32} color="#4ade80" />
+                <UploadCloud size={32} color="var(--color-forest)" />
               </div>
-              <h3 style={{ fontSize: '1.15rem', marginBottom: '0.4rem', color: '#f8fafc' }}>
+              <h3 style={{ fontSize: '1.2rem', marginBottom: '0.4rem', color: 'var(--color-forest)', fontWeight: 700 }}>
                 {t('dragDropText')}
               </h3>
-              <p style={{ fontSize: '0.875rem', color: '#94a3b8' }}>
+              <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>
                 {t('supportedFormats')}
               </p>
             </div>

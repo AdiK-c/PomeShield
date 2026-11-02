@@ -26,24 +26,24 @@ export const UserProfile: React.FC<UserProfileProps> = ({ onLogout, className, s
       case 'ROLE_ADMIN':
         return {
           label: t('roleAdmin') || 'Administrator',
-          color: '#38bdf8',
-          border: 'rgba(56, 189, 248, 0.35)',
-          bg: 'rgba(56, 189, 248, 0.12)',
+          color: '#86C5DA',
+          border: 'rgba(134, 197, 218, 0.35)',
+          bg: 'rgba(134, 197, 218, 0.12)',
         };
       case 'ROLE_EXPERT':
         return {
           label: t('roleExpert') || 'Agricultural Expert',
-          color: '#fbbf24',
-          border: 'rgba(245, 158, 11, 0.35)',
-          bg: 'rgba(245, 158, 11, 0.12)',
+          color: '#E7A94B',
+          border: 'rgba(231, 169, 75, 0.35)',
+          bg: 'rgba(231, 169, 75, 0.12)',
         };
       case 'ROLE_FARMER':
       default:
         return {
           label: t('roleFarmer') || 'Farmer',
-          color: '#4ade80',
-          border: 'rgba(34, 197, 94, 0.35)',
-          bg: 'rgba(34, 197, 94, 0.12)',
+          color: '#B4CE93',
+          border: 'rgba(142, 173, 103, 0.35)',
+          bg: 'rgba(142, 173, 103, 0.12)',
         };
     }
   };

@@ -290,47 +290,48 @@ export const ScanResultsPage: React.FC = () => {
 
         {/* Assessment Summary */}
         <div style={{
-          backgroundColor: 'rgba(10, 31, 18, 0.75)',
-          borderRadius: '10px',
-          border: '1px solid var(--border-medium)',
-          padding: '1.25rem',
+          backgroundColor: '#FAF8F2',
+          borderRadius: '12px',
+          border: '1px solid rgba(37, 53, 42, 0.1)',
+          padding: '1.35rem',
           marginTop: '1.25rem',
         }}>
-          <h4 style={{ fontSize: '0.95rem', marginBottom: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#f8fafc' }}>
-            <Layers size={17} color="#4ade80" /> {language === 'mr' ? 'रोग निदान सारांश' : 'Assessment Summary'}
+          <h4 style={{ fontSize: '1rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-forest)', fontWeight: 700 }}>
+            <Layers size={18} color="var(--color-forest)" /> {language === 'mr' ? 'रोग निदान सारांश' : 'Assessment Summary'}
           </h4>
 
           {/* Primary Farmer Assessment Row */}
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: '1rem',
-            backgroundColor: 'rgba(16, 46, 27, 0.85)',
-            padding: '1.25rem',
-            borderRadius: '8px',
-            border: '1px solid rgba(34, 197, 94, 0.35)',
+            gap: '1.25rem',
+            backgroundColor: '#FFFFFF',
+            padding: '1.35rem',
+            borderRadius: '10px',
+            border: '1.5px solid var(--success-border)',
+            boxShadow: 'var(--shadow-sm)',
           }}>
             <div>
-              <div style={{ fontSize: '0.8rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.25rem' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.25rem', fontWeight: 600 }}>
                 {isLeaf ? (language === 'mr' ? 'तपासलेली पानांची स्थिती' : 'Assessed Foliar Condition') : (language === 'mr' ? 'संभाव्य रोग' : 'Possible Disease')}
               </div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ffffff' }}>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--color-forest)' }}>
                 {t(finalClassKey)}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: '0.8rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.25rem' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.25rem', fontWeight: 600 }}>
                 {language === 'mr' ? 'मॉडेल अंदाज गुण' : 'Model Confidence Score'}
               </div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#4ade80' }}>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--success-text)' }}>
                 {pred?.xgboostConfidence ? `${(pred.xgboostConfidence * 100).toFixed(1)}%` : 'N/A'}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: '0.8rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.25rem' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.25rem', fontWeight: 600 }}>
                 {language === 'mr' ? 'शिफारस स्थिती' : 'Guidance Status'}
               </div>
-              <div style={{ fontSize: '0.95rem', fontWeight: 700, color: isUncertain ? '#fbbf24' : '#4ade80', paddingTop: '0.2rem' }}>
+              <div style={{ fontSize: '1rem', fontWeight: 700, color: isUncertain ? '#C97A16' : 'var(--success-text)', paddingTop: '0.2rem' }}>
                 {isUncertain
                   ? (language === 'mr' ? 'कृषी तज्ज्ञांचा सल्ला शिफारसीय' : 'Expert Review Recommended')
                   : (language === 'mr' ? 'प्राथमिक सल्ला उपलब्ध' : 'Preliminary Guidance Available')}
@@ -339,43 +340,43 @@ export const ScanResultsPage: React.FC = () => {
           </div>
 
           {/* Collapsible Technical Details for Experts */}
-          <details style={{ marginTop: '1.25rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.85rem' }}>
-            <summary style={{ cursor: 'pointer', color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600 }}>
+          <details style={{ marginTop: '1.25rem', borderTop: '1px solid rgba(37, 53, 42, 0.08)', paddingTop: '0.85rem' }}>
+            <summary style={{ cursor: 'pointer', color: 'var(--color-forest)', fontSize: '0.85rem', fontWeight: 600 }}>
               {language === 'mr' ? 'तांत्रिक पडताळणी तपशील (तज्ज्ञ माहिती)' : 'Technical Assessment Details (Expert Diagnostics)'}
             </summary>
             <div className="grid grid-cols-2" style={{ marginTop: '0.85rem' }}>
               {/* Model A: XGBoost */}
               <div style={{
-                backgroundColor: 'rgba(16, 46, 27, 0.85)',
-                padding: '1.15rem',
-                borderRadius: '8px',
-                border: '1px solid rgba(34, 197, 94, 0.35)',
+                backgroundColor: '#FFFFFF',
+                padding: '1.25rem',
+                borderRadius: '10px',
+                border: '1px solid rgba(37, 53, 42, 0.12)',
               }}>
-                <div style={{ fontWeight: 700, color: '#4ade80', marginBottom: '0.4rem', fontSize: '0.95rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ fontWeight: 700, color: 'var(--color-forest)', marginBottom: '0.4rem', fontSize: '0.95rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span>Model A: XGBoost</span>
                   <span className="pill-badge pill-emerald">Non-linear Softmax</span>
                 </div>
-                <div style={{ fontSize: '0.875rem', color: '#cbd5e1', marginBottom: '0.35rem' }}>
+                <div style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', marginBottom: '0.35rem' }}>
                   {language === 'mr' ? 'अंदाजित वर्ग: ' : 'Predicted Class: '}
-                  <strong style={{ color: '#ffffff', fontSize: '1rem' }}>{t(pred?.xgboostClass || 'healthy')}</strong>
+                  <strong style={{ color: 'var(--color-forest)', fontSize: '1rem' }}>{t(pred?.xgboostClass || 'healthy')}</strong>
                 </div>
-                <div style={{ fontSize: '0.875rem', color: '#cbd5e1' }}>
+                <div style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>
                   {language === 'mr' ? 'मॉडेल निर्णय गुण: ' : 'Model Decision Score: '}
-                  <strong style={{ color: '#4ade80', fontSize: '1.1rem' }}>
+                  <strong style={{ color: 'var(--success-text)', fontSize: '1.1rem' }}>
                     {pred?.xgboostConfidence ? `${(pred.xgboostConfidence * 100).toFixed(1)}%` : 'N/A'}
                   </strong>{' '}
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>(Internal decision score, NOT a calibrated probability)</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--color-text-subtle)' }}>(Internal decision score, NOT a calibrated probability)</span>
                 </div>
               </div>
 
               {/* Model B: Ridge Classifier */}
               <div style={{
-                backgroundColor: 'rgba(24, 30, 20, 0.85)',
-                padding: '1.15rem',
-                borderRadius: '8px',
-                border: '1px solid rgba(244, 63, 94, 0.35)',
+                backgroundColor: '#FFFFFF',
+                padding: '1.25rem',
+                borderRadius: '10px',
+                border: '1px solid rgba(37, 53, 42, 0.12)',
               }}>
-                <div style={{ fontWeight: 700, color: '#fb7185', marginBottom: '0.4rem', fontSize: '0.95rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ fontWeight: 700, color: '#BD3228', marginBottom: '0.4rem', fontSize: '0.95rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span>Model B: Ridge Classifier</span>
                   <span className="pill-badge pill-ruby">Linear L2 Margin</span>
                 </div>

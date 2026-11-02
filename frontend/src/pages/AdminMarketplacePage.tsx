@@ -756,8 +756,8 @@ export const AdminMarketplacePage: React.FC = () => {
             </button>
           </div>
 
-          {/* Metric Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+          {/* Metric Cards - Strictly max 4 per row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
               <div className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">{t('capturedRevenue')}</div>
               <div className="text-xl font-extrabold text-emerald-900 font-mono mt-1">

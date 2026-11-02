@@ -6,3 +6,4 @@ export * from './LanguageSelector';
 export * from './AppFooter';
 export * from './PageContainer';
 export * from './DashboardHero';
+export * from '../dashboard';
